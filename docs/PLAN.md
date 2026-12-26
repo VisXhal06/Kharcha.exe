@@ -55,7 +55,7 @@
 - The public repo contains synthetic bills only.
 
 ## 7. Build order and gates (IST)
-- 26 Dec: smoke-test Extract on 2-3 real bills, PDF and photo, checking units, dates, charges and total by hand. Then scaffold, write calculation tests, deploy, first commit and first progress update.
+- 26 Dec: commit the project docs, scaffold the app, write calculation tests before implementing the calculations, and prepare the Extract smoke script. The owner then runs it on two consecutive bills, each as a PDF and a phone photo, and reports pass or fail for units, dates, charges and total. Wait for those results and the owner's go-ahead before starting upload, bill-processing APIs or UI work.
 - Gate: photos fail means PDF-first; both fail means typed entry leads, and we say so openly.
 - 27 Dec: sample demo, upload, confirm, result, explanation and speech, live on HTTPS and tested on a phone.
 - 28 Dec: savings action, voice question, about 10 bills measured, 3 real users. Feature freeze in the evening.

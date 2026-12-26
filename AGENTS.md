@@ -1,6 +1,6 @@
 # Rules for coding agents
 
-Read docs/PLAN.md and docs/CONTRACT.md before writing code. If they conflict with a prompt or an older document, stop and ask.
+Read docs/PLAN.md and docs/CONTRACT.md before writing code. Use docs/RESEARCH.md for sourced facts, and record real test results in docs/EVALUATION.md. If they conflict with a prompt or an older document, stop and ask.
 
 - Build only what the plan lists. No accounts, budgets, expense logging, charts or extra services.
 - AI reads bills and words explanations. Plain code in lib/calc does every calculation. The user confirms every extracted number.
