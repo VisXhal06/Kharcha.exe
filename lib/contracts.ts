@@ -1,12 +1,13 @@
 import { z } from "zod";
 
 export type Language = "gu-IN" | "hi-IN" | "en-IN";
+export type Utility = "electricity" | "gas"; // gas means piped gas (PNG)
 
 export type BillFields = {
   periodStart: string | null;      // YYYY-MM-DD
   periodEnd: string | null;        // YYYY-MM-DD
   billingDays: number | null;
-  units: number | null;            // kWh, may be decimal
+  units: number | null;            // kWh, or SCM for gas; may be decimal
   energyPaise: number | null;
   fuelPaise: number | null;        // fuel surcharge, e.g. FPPPA
   dutyPaise: number | null;
@@ -55,6 +56,7 @@ export type SavingsResult = { units: number; paise: number; ratePaisePerUnit: nu
 
 export type ExplainRequest = {
   oldBill: BillFields; newBill: BillFields; savings?: SavingsInput; language: Language;
+  utility?: Utility;               // missing means electricity; gas cannot have savings
 };
 export type ExplainResponse = {
   text: string; source: "model" | "template"; speechToken: string;
@@ -111,6 +113,7 @@ export const savingsResultSchema = z.object({
 }) satisfies z.ZodType<SavingsResult>;
 export const explainRequestSchema = z.object({
   oldBill: billFieldsSchema, newBill: billFieldsSchema, savings: savingsInputSchema.optional(), language: languageSchema,
+  utility: z.enum(["electricity", "gas"]).optional(),
 }) satisfies z.ZodType<ExplainRequest>;
 export const explainResponseSchema = z.object({
   text: z.string(), source: z.enum(["model", "template"]), speechToken: z.string(),

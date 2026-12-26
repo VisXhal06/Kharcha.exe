@@ -4,12 +4,13 @@ Copy the types into lib/contracts.ts unchanged and add matching Zod schemas ther
 
 ```ts
 export type Language = "gu-IN" | "hi-IN" | "en-IN";
+export type Utility = "electricity" | "gas"; // gas means piped gas (PNG)
 
 export type BillFields = {
   periodStart: string | null;      // YYYY-MM-DD
   periodEnd: string | null;        // YYYY-MM-DD
   billingDays: number | null;
-  units: number | null;            // kWh, may be decimal
+  units: number | null;            // kWh, or SCM for gas; may be decimal
   energyPaise: number | null;
   fuelPaise: number | null;        // fuel surcharge, e.g. FPPPA
   dutyPaise: number | null;
@@ -58,6 +59,7 @@ export type SavingsResult = { units: number; paise: number; ratePaisePerUnit: nu
 
 export type ExplainRequest = {
   oldBill: BillFields; newBill: BillFields; savings?: SavingsInput; language: Language;
+  utility?: Utility;               // missing means electricity; gas cannot have savings
 };
 export type ExplainResponse = {
   text: string; source: "model" | "template"; speechToken: string;
@@ -88,6 +90,7 @@ export type ApiError = {
 
 - Errors return ApiError with status 400, 404, 413, 415, 429 or 502.
 - The bill token is a signed, expiring wrapper around the Extract job ID.
+- /api/explain returns invalid_input if a gas request includes savings.
 - /api/explain recalculates on the server; it never trusts totals from the browser.
 - speechToken signs the exact text and language, so /api/speech cannot be used to read arbitrary text.
 - Extract should return amounts as printed; code converts them to paise.

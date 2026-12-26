@@ -1,11 +1,10 @@
-import type { Language } from "../contracts";
+import type { Language, Utility } from "../contracts";
 import { en } from "./en";
 import { gas } from "./gas";
 import { gu } from "./gu";
 import { hi } from "./hi";
 
 export type MessageKey = keyof typeof en;
-export type Utility = "electricity" | "gas";
 export type Messages = Record<MessageKey, string>;
 
 // Gujarati and Hindi must be reviewed by a speaker before release.

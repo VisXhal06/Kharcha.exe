@@ -35,7 +35,7 @@ export const en = {
   samplePreviewAltNew: "Synthetic sample electricity bill 2, with no real company logo",
   gasBills: "Compare my gas bills",
   gasBillsNote: "Piped gas (PNG) only, not LPG cylinders. Type the numbers from two bills. No upload yet.",
-  gasLimitNote: "For gas, we show only the causes for now. Savings tips and listening work for electricity bills.",
+  gasLimitNote: "There is no savings tip for gas bills yet.",
   uploadTitle: "Add two bills from the same connection",
   uploadSubtitle: "Add the older bill first, then the newer bill. You can check and edit every number next.",
   oldBillLabel: "Older bill",

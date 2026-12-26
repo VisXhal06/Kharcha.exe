@@ -1,12 +1,12 @@
 # Kharcha.exe
 
-Live: https://kharcha-exe.vercel.app (sample bills only for now; bill upload, live explanations and speech are not switched on yet)
+Live: https://kharcha-exe.vercel.app (sample bills, and typed entry for electricity or piped gas; bill upload, live explanations and speech are not switched on yet)
 
 **Why did my electricity bill go up, and what will lower the next one?**
 
 Kharcha.exe compares two electricity bills and explains what changed, by voice and text, in Gujarati, Hindi and English. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. The public site runs the sample bills only. Reading real bills has not been tested.
+> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. The public site compares sample bills and typed numbers, for electricity and piped gas (PNG). Reading real bills has not been tested.
 
 ## How it works
 1. Add two bills from the same connection, as PDF or photo, or type the numbers.

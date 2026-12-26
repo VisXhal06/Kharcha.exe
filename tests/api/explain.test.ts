@@ -92,3 +92,34 @@ it.each([
   const facts = JSON.parse(JSON.parse(fetcher.mock.calls[0][1].body).messages[1].content);
   for (const key of ["savings", "arrears", "credits"]) expect(facts).not.toHaveProperty(key);
 });
+async function gasReply(language: string, text: string, extra = {}) {
+  fetcher.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: JSON.stringify({ text }) } }] }));
+  return POST(new Request("http://local", { method: "POST", body: JSON.stringify({ oldBill: sample, language, utility: "gas",
+    newBill: { ...sample, periodStart: "2026-02-01", periodEnd: "2026-03-01", units: 279, energyPaise: 181350 }, ...extra }) }));
+}
+it.each([
+  ["en-IN", "Your gas bill rose by ₹613.50. You used 279 SCM."],
+  ["gu-IN", "તમારું ગેસ બિલ ₹613.50 વધ્યું. તમે 279 SCM ગેસ વાપર્યો."],
+  ["hi-IN", "आपका गैस बिल ₹613.50 बढ़ा। आपने 279 SCM गैस इस्तेमाल की।"],
+])("accepts gas wording and tells the model it is gas in %s", async (language, text) => {
+  expect(await (await gasReply(language, text)).json()).toMatchObject({ source: "model", text });
+  const [system, user] = JSON.parse(fetcher.mock.calls[0][1].body).messages;
+  expect(system.content).toContain("piped gas");
+  expect(JSON.parse(user.content)).toMatchObject({ utility: "piped gas", unitName: "SCM" });
+  expect(user.content).not.toMatch(/electric|बिजली|વીજ/i);
+});
+it.each([
+  ["en-IN", "Your electricity bill rose by ₹613.50."], ["en-IN", "Your bill rose by ₹613.50 for 279 kWh."],
+  ["gu-IN", "તમારું વીજળી બિલ ₹613.50 વધ્યું."], ["hi-IN", "आपका बिजली बिल ₹613.50 बढ़ा।"],
+])("replaces electricity wording on a gas bill in %s: %s", async (language, text) => {
+  const body = await (await gasReply(language, text)).json();
+  expect(body.source).toBe("template");
+  expect(body.text).not.toMatch(/electric|kwh|बिजली|વીજ/i);
+});
+it("replaces gas wording on an electricity bill, and refuses gas savings", async () => {
+  expect((await reply("en-IN", "Your gas bill rose by ₹613.50.")).source).toBe("template");
+  fetcher.mockReset();
+  const refused = await gasReply("en-IN", "", { savings: { watts: 1500, quantity: 1, fewerHoursPerDay: 1, days: 30 } });
+  expect(refused.status).toBe(400);
+  expect(fetcher).not.toHaveBeenCalled();
+});

@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { BillFields, ChangeKind, Language, SavingsInput } from "@/lib/contracts";
+import type { BillFields, ChangeKind, Language, SavingsInput, Utility } from "@/lib/contracts";
 import type { CompareResult } from "@/lib/contracts";
-import type { MessageKey, TFunction, Utility } from "@/lib/i18n";
+import type { MessageKey, TFunction } from "@/lib/i18n";
 import { formatPaise, formatRate, formatSignedPaise } from "@/lib/client/format";
 import { Alert, Button, Card, SampleBadge } from "./ui";
 import { SavingsPlanner } from "./SavingsPlanner";
@@ -156,18 +156,18 @@ export function ResultStep({
       {utility === "gas" ? (
         <Alert tone="info">{t("gasLimitNote")}</Alert>
       ) : (
-        <>
-          <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
-          <ListenPanel
-            t={t}
-            language={language}
-            isSample={isSample}
-            oldBill={oldBill}
-            newBill={newBill}
-            savings={savingsInput}
-          />
-        </>
+        <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
       )}
+
+      <ListenPanel
+        t={t}
+        language={language}
+        utility={utility}
+        isSample={isSample}
+        oldBill={oldBill}
+        newBill={newBill}
+        savings={savingsInput}
+      />
     </div>
   );
 }

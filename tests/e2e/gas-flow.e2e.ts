@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { fillBill, NEW_BILL, OLD_BILL } from "./helpers";
+import { fillBill, mockExplain, mockSpeech, NEW_BILL, OLD_BILL } from "./helpers";
 
 // Made-up numbers, not a real tariff.
 const OLD_GAS = { ...OLD_BILL, units: 30, energyPaise: 150000, fuelPaise: 0, dutyPaise: 7500, fixedPaise: 5000, totalPaise: 162500 };
 const NEW_GAS = { ...NEW_BILL, billingDays: 60, units: 36, energyPaise: 180000, fuelPaise: 0, dutyPaise: 9000, fixedPaise: 5000, totalPaise: 194000 };
 
-test("typed gas bills are compared in SCM without any API call", async ({ page }) => {
+test("typed gas bills are compared in SCM, then explained as gas", async ({ page }) => {
   const calls: string[] = [];
   page.on("request", (request) => {
     if (new URL(request.url()).pathname.startsWith("/api/")) calls.push(request.url());
@@ -23,11 +23,20 @@ test("typed gas bills are compared in SCM without any API call", async ({ page }
   await expect(page.getByTestId("total-change")).toHaveText("+₹315.00");
   await expect(page.locator('[data-kind="daily_use"]')).toContainText("+₹315.00");
   await expect(page.getByText("Average cost per SCM")).toBeVisible();
-  await expect(page.getByText("For gas, we show only the causes for now.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Explain this result" })).toHaveCount(0);
+  await expect(page.getByText("There is no savings tip for gas bills yet.")).toBeVisible();
   await expect(page.getByText("One savings action")).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(/kWh/i);
   expect(calls).toEqual([]);
+
+  let sent: unknown;
+  await mockExplain(page, { text: "Your gas bill rose by ₹315.00.", onRequest: (body) => { sent = body; } });
+  await mockSpeech(page);
+  await page.getByRole("button", { name: "Explain this result" }).click();
+  await expect(page.getByText("Your gas bill rose by ₹315.00.")).toBeVisible();
+  expect(sent).toMatchObject({ utility: "gas", language: "en-IN" });
+  expect(sent).not.toHaveProperty("savings");
+  await page.getByRole("button", { name: "Listen", exact: true }).click();
+  await expect(page.locator("audio")).toBeVisible();
 });
 
 test("leaving gas brings the electricity wording back", async ({ page }) => {

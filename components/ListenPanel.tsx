@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { BillFields, Language, SavingsInput } from "@/lib/contracts";
+import type { BillFields, Language, SavingsInput, Utility } from "@/lib/contracts";
 import type { MessageKey, TFunction } from "@/lib/i18n";
 import { requestExplain, requestSpeech } from "@/lib/client/api";
 import { RequestError, toRequestError } from "@/lib/client/errors";
@@ -37,6 +37,7 @@ function savingsMatchSavedSample(savings: SavingsInput | null): boolean {
 export function ListenPanel({
   t,
   language,
+  utility,
   isSample,
   oldBill,
   newBill,
@@ -44,6 +45,7 @@ export function ListenPanel({
 }: {
   t: TFunction;
   language: Language;
+  utility: Utility;
   isSample: boolean;
   oldBill: BillFields;
   newBill: BillFields;
@@ -127,7 +129,7 @@ export function ListenPanel({
     setText("");
     try {
       const response = await requestExplain(
-        { oldBill, newBill, savings: savings ?? undefined, language },
+        { oldBill, newBill, savings: savings ?? undefined, language, utility },
         controller.signal,
       );
       if (controller.signal.aborted) return;

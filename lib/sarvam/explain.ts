@@ -13,6 +13,11 @@ const copy = {
     longer_period: "બિલનો સમયગાળો", daily_use: "રોજનો વીજ વપરાશ", average_rate: "યુનિટ દીઠ સરેરાશ ખર્ચ",
     fixed: "નિયત ચાર્જ", other: "અન્ય ચાલુ ચાર્જ", rounding: "રાઉન્ડિંગ" },
 };
+const gasCopy = {
+  "en-IN": { daily_use: "daily gas use", average_rate: "average cost per SCM" },
+  "hi-IN": { daily_use: "रोज़ की गैस खपत", average_rate: "प्रति SCM औसत लागत" },
+  "gu-IN": { daily_use: "રોજનો ગેસ વપરાશ", average_rate: "SCM દીઠ સરેરાશ ખર્ચ" },
+};
 // Format integer paise by splitting digits, including negative sub-rupee changes.
 function rupees(paise: number) {
   const digits = String(Math.abs(paise)).padStart(3, "0");
@@ -22,6 +27,7 @@ function rupees(paise: number) {
 
 function template(input: ExplainRequest, change: number, main?: { cause: string; amount: string }, saving?: string) {
   const amount = rupees(Math.abs(change));
+  const gas = input.utility === "gas";
   const sentences: string[] = [];
   switch (input.language) {
     case "en-IN":
@@ -31,14 +37,14 @@ function template(input: ExplainRequest, change: number, main?: { cause: string;
       if (saving) sentences.push("Using the appliance less could save about " + saving + ".");
       break;
     case "hi-IN":
-      sentences.push(change === 0 ? "इस बार आपके बिजली शुल्क में कोई बदलाव नहीं हुआ (₹0.00)।" :
-        "इस बार आपका बिजली शुल्क " + amount + (change > 0 ? " बढ़ा।" : " घटा।"));
+      sentences.push(change === 0 ? "इस बार आपके " + (gas ? "गैस" : "बिजली") + " शुल्क में कोई बदलाव नहीं हुआ (₹0.00)।" :
+        "इस बार आपका " + (gas ? "गैस" : "बिजली") + " शुल्क " + amount + (change > 0 ? " बढ़ा।" : " घटा।"));
       if (main) sentences.push("सबसे ज़्यादा असर " + main.cause + " का रहा (" + main.amount + ")।");
       if (saving) sentences.push("उपकरण कम चलाने से लगभग " + saving + " बच सकते हैं।");
       break;
     case "gu-IN":
-      sentences.push(change === 0 ? "આ વખતે તમારા વીજળીના ચાર્જમાં કોઈ ફેરફાર થયો નથી (₹0.00)." :
-        "આ વખતે તમારો વીજળીનો ચાર્જ " + amount + (change > 0 ? " વધ્યો." : " ઘટ્યો."));
+      sentences.push(change === 0 ? "આ વખતે તમારા " + (gas ? "ગેસના" : "વીજળીના") + " ચાર્જમાં કોઈ ફેરફાર થયો નથી (₹0.00)." :
+        "આ વખતે તમારો " + (gas ? "ગેસનો" : "વીજળીનો") + " ચાર્જ " + amount + (change > 0 ? " વધ્યો." : " ઘટ્યો."));
       if (main) sentences.push("સૌથી વધુ અસર " + main.cause + "ની થઈ (" + main.amount + ").");
       if (saving) sentences.push("ઉપકરણ ઓછું ચલાવવાથી આશરે " + saving + " બચી શકે છે.");
   }
@@ -65,6 +71,11 @@ const numberToken = /([+-]?)\s*(₹?)\s*([+-]?)(\d+(?:\.\d+)?|\.\d+)(\s*(?:rupee
 const savingWords = /\bsav(?:e|es|ed|ing|ings)\b|बचत|बचा|બચત|બચાવ|બચી/iu;
 // The request never names the appliance, so any specific one is invented.
 const applianceNames = /\b(?:fan|ac|air conditioner|geyser|heater|fridge|refrigerator|cooler|iron|tv)s?\b|पंख|गीज़र|गीजर|हीटर|फ्रिज|कूलर|एसी|પંખ|ગીઝર|હીટર|ફ્રિજ|કૂલર|એસી/iu;
+// A gas bill explained as electricity, or the reverse, is wrong however good the numbers are.
+const otherUtility = {
+  gas: /electric|\bk?wh?\b|\bwatts?\b|\bpower\b|बिजली|विद्युत|वाट|વીજ|વિદ્યુત|વોટ/iu,
+  electricity: /\bgas\b|\bscm\b|गैस|ગેસ/iu,
+};
 const languageNames = { "en-IN": "English", "hi-IN": "Hindi in Devanagari script", "gu-IN": "Gujarati in Gujarati script" };
 
 function inLanguage(text: string, language: ExplainRequest["language"]) {
@@ -72,7 +83,7 @@ function inLanguage(text: string, language: ExplainRequest["language"]) {
   if (language === "en-IN") return !gujarati && !devanagari;
   const latin = text.match(/[a-z]+/gi) ?? [];
   return (language === "gu-IN" ? gujarati && !devanagari : devanagari && !gujarati)
-    && latin.every(word => /^(?:kwh|w|watts?|units?|rs|inr)$/i.test(word));
+    && latin.every(word => /^(?:kwh|w|watts?|units?|scm|rs|inr)$/i.test(word));
 }
 
 type Quantity = number | string | null | undefined;
@@ -128,13 +139,15 @@ const wording = z.strictObject({ text: z.string().trim().min(1).max(2500) });
 
 export async function explain(comparison: Extract<CompareResult, { ok: true }>, estimate: SavingsResult | null,
   input: ExplainRequest, request: Request) {
-  const { oldBill, newBill, language } = input;
+  const { oldBill, newBill, language, utility = "electricity" } = input;
+  const gas = utility === "gas";
+  const causes = { ...copy[language], ...(gas && gasCopy[language]) };
   const parts = comparison.parts.filter(part => part.amountPaise !== 0).map(part => ({
-    cause: copy[language][part.kind], amount: rupees(part.amountPaise),
+    cause: causes[part.kind], amount: rupees(part.amountPaise),
   }));
   const savings = estimate && input.savings ? { ...input.savings, unitsSaved: estimate.units,
     estimatedSavings: rupees(estimate.paise) } : null;
-  const facts = { change: rupees(comparison.changePaise), oldUnits: oldBill.units, newUnits: newBill.units,
+  const facts = { ...(gas && { utility: "piped gas", unitName: "SCM" }), change: rupees(comparison.changePaise), oldUnits: oldBill.units, newUnits: newBill.units,
     oldBillingDays: oldBill.billingDays, newBillingDays: newBill.billingDays, parts,
     // Leave out absent amounts: given a zero or null, the model writes a sentence about it.
     ...(savings && { savings }),
@@ -146,10 +159,11 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
       name: "bill_explanation", strict: true, schema: { type: "object", properties: { text: { type: "string" } },
         required: ["text"], additionalProperties: false },
     } }, messages: [
-      { role: "system", content: "Explain the change in current electricity charges and its largest cause in " + languageNames[language] +
+      { role: "system", content: "Explain the change in current " + (gas ? "piped gas" : "electricity") + " charges and its largest cause in " + languageNames[language] +
         ". Write every word in that language. Follow the meaning of the draft and make it warm and natural." +
         " Use at most three short, simple sentences a household can follow. State the change amount and its direction." +
         " Use only numbers from the facts, written as digits. Never use percentages or claim the tariff or rate was raised." +
+        (gas ? " The quantity used is in SCM. Never mention electricity, kWh or watts." : "") +
         " Write ₹ only before money, never before units, days, hours or watts. Never name a specific appliance." +
         (savings ? " Describe the savings as an estimate." : " Do not mention savings.") },
       { role: "user", content: JSON.stringify({ ...facts, draft }) },
@@ -165,6 +179,7 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
     const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays,
       savings?.unitsSaved, savings?.watts, savings?.quantity, savings?.fewerHoursPerDay, savings?.days];
     if (result.success && inLanguage(result.data.text, language)
+      && !otherUtility[utility].test(result.data.text)
       && grounded(result.data.text, comparison.changePaise, money, counts, savings !== null)) {
       return { source: "model" as const, text: result.data.text };
     }

@@ -5,7 +5,7 @@ import { gas } from "../lib/i18n/gas";
 const languages = ["en-IN", "gu-IN", "hi-IN"] as const;
 // Every message a gas user sees on the confirm and result screens.
 const shown = (Object.keys(dictionaries["en-IN"]) as MessageKey[]).filter(key =>
-  /^(tagline|privacyNote|confirm|field|hint|missing|invalid|fail|fix|totalMismatch|result|totalChange|oldCurrent|newCurrent|cause|ratesLine|separate|arrears|credits|footer)/.test(key));
+  /^(tagline|privacyNote|confirm|field|hint|missing|invalid|fail|fix|totalMismatch|result|totalChange|oldCurrent|newCurrent|cause|ratesLine|separate|arrears|credits|footer|explain(?!Saved|Fallback)|listen|gasLimit)/.test(key));
 
 it.each(languages)("gas screens never mention electricity or kWh in %s", language => {
   const t = makeT(language, "gas");

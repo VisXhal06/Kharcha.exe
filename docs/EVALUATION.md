@@ -16,6 +16,7 @@ These are clean images made from our own sample files, so they say nothing about
 | Date | Commit | Tests passed / total | Notes |
 |---|---|---|---|
 | 26 Dec 2026 | 91ede82 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
+| 26 Dec 2026, late | gas bills added | 130 / 130 | Browser tests: 19 / 19, Sarvam mocked. |
 
 ## 3. Explanation and speech
 | Language | Cases | Numbers all correct | Template used | Checked by a speaker |
@@ -28,6 +29,8 @@ Live calls at commit 91ede82, one pair of synthetic bills, half with a savings e
 
 Speech: one live clip per language returned playable WAV data in 9 to 14 seconds when three requests were sent together. Sent one at a time, four clips took 1.7 to 3.7 seconds each. Later the same evening, one Gujarati clip made through the app took 19.0 seconds and was 20.9 seconds long. No fluent speaker has checked them yet.
 
+Piped gas, 26 Dec, made-up bills, one live call per case: a rising bill used the model's wording in 3 of 3 languages, a falling bill used the fixed template in 3 of 3. No reply mentioned electricity or kWh. Speech for the three rising cases returned WAV data in 3.3, 5.3 and 7.5 seconds, with requests overlapping. No speaker has checked the wording.
+
 ## 4. People
 Get consent first. No names.
 
@@ -35,5 +38,6 @@ Get consent first. No names.
 |---|---|---|---|---|
 
 ## Known failures
+- Open: all three live replies for a falling gas bill were rejected by our wording checks, so users saw the fixed template. The cause is not confirmed. Falling electricity bills need the same live check.
 - Fixed in 91ede82: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
 - Open: speech slowed to 9 to 14 seconds with three requests at once. One at a time it took 2 to 4 seconds in four tries, then 19 seconds in a later one.

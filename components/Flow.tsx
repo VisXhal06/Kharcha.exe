@@ -1,8 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { BillFields, CompareResult, Language } from "@/lib/contracts";
-import { makeT, type MessageKey, type Utility } from "@/lib/i18n";
+import type { BillFields, CompareResult, Language, Utility } from "@/lib/contracts";
+import { makeT, type MessageKey } from "@/lib/i18n";
 import { SAMPLE_NEW, SAMPLE_OLD } from "@/lib/client/sample";
 import { LanguageStep } from "./LanguageStep";
 import { HomeStep } from "./HomeStep";

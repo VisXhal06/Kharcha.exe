@@ -6,7 +6,7 @@ import type { MessageKey } from "./index";
 export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
   "en-IN": {
     tagline: "Why did your gas bill change?",
-    privacyNote: "These numbers stay in your browser. Nothing is sent to our server.",
+    privacyNote: "Your numbers stay in your browser until you tap Explain. Then our server checks the result and Sarvam writes and reads out the explanation. We do not store them.",
     confirmSubtitle: "Type the numbers from two piped gas bills for the same connection. Blank fields are marked.",
     fieldUnits: "Gas used (SCM)",
     fieldEnergy: "Gas charge (₹)",
@@ -15,10 +15,11 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeDailyUseDesc: "Change in the gas used per day.",
     causeAverageRateDesc: "The average cost per SCM of gas changed. These numbers alone do not show why.",
     ratesLine: "Average cost per SCM: {oldRate} to {newRate}",
+    explainSubtitle: "Get a short spoken explanation of the result.",
   },
   "gu-IN": {
     tagline: "તમારું ગેસનું બિલ કેમ બદલાયું?",
-    privacyNote: "આ નંબર તમારા બ્રાઉઝરમાં જ રહે છે. અમારા સર્વર પર કંઈ મોકલાતું નથી.",
+    privacyNote: "તમે સમજૂતી માગો ત્યાં સુધી નંબર તમારા બ્રાઉઝરમાં જ રહે છે. પછી અમારું સર્વર પરિણામ ચકાસે છે અને Sarvam સમજૂતી લખે અને વાંચે છે. અમે નંબર સાચવતા નથી.",
     confirmSubtitle: "એક જ કનેક્શનનાં પાઇપ ગેસનાં બે બિલના નંબર ટાઇપ કરો. ખાલી ખાનાં ચિહ્નિત છે.",
     fieldUnits: "વપરાયેલો ગેસ (SCM)",
     fieldEnergy: "ગેસ ચાર્જ (₹)",
@@ -27,10 +28,11 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeDailyUseDesc: "રોજના ગેસ વપરાશમાં ફેરફાર.",
     causeAverageRateDesc: "SCM દીઠ ગેસનો સરેરાશ ખર્ચ બદલાયો. ફક્ત આ નંબરોથી તેનું કારણ ખબર પડતી નથી.",
     ratesLine: "SCM દીઠ સરેરાશ ખર્ચ: {oldRate} થી {newRate}",
+    explainSubtitle: "પરિણામની ટૂંકી સમજૂતી સાંભળો.",
   },
   "hi-IN": {
     tagline: "आपका गैस का बिल क्यों बदल गया?",
-    privacyNote: "ये नंबर आपके ब्राउज़र में ही रहते हैं। हमारे सर्वर पर कुछ नहीं भेजा जाता।",
+    privacyNote: "जब तक आप समझाने को नहीं कहते, नंबर आपके ब्राउज़र में ही रहते हैं। फिर हमारा सर्वर नतीजा जाँचता है और Sarvam समझाइश लिखता और पढ़ता है। हम नंबर सेव नहीं करते।",
     confirmSubtitle: "एक ही कनेक्शन के पाइप गैस के दो बिलों के नंबर टाइप करें। खाली खाने चिह्नित हैं।",
     fieldUnits: "इस्तेमाल हुई गैस (SCM)",
     fieldEnergy: "गैस शुल्क (₹)",
@@ -39,5 +41,6 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeDailyUseDesc: "रोज़ की गैस खपत में बदलाव।",
     causeAverageRateDesc: "प्रति SCM गैस की औसत लागत बदली। सिर्फ़ इन नंबरों से इसकी वजह पता नहीं चलती।",
     ratesLine: "प्रति SCM औसत लागत: {oldRate} से {newRate}",
+    explainSubtitle: "नतीजे की छोटी समझाइश सुनें।",
   },
 };

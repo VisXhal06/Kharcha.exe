@@ -13,18 +13,18 @@
 
 ### Deployment, 26 Dec
 - The owner chose to deploy before the real-bill gate. Live at https://kharcha-exe.vercel.app (Vercel project `kharcha-exe`, framework preset Next.js).
-- Works live: the sample bills, comparison and saved explanation.
+- Works live: the sample bills, typed entry for electricity and piped gas, comparison and the saved sample explanation.
 - Off until `SARVAM_API_KEY` and `REDIS_URL` are set in Vercel: bill upload, live explanations and speech. The app refuses paid calls without Redis.
 - GitHub is not connected to Vercel, so a push does not deploy by itself.
 
 ### Piped gas bills, added 26 Dec at the owner's request
 - Why it fits: a piped gas (PNG) bill also has a period, a metered quantity and charges, so the same split works. LPG cylinders do not fit: there is no meter reading.
-- Step 1, building now: typed entry for two gas bills, units in SCM, the same comparison code, screens in three languages. No upload, sample, savings tip or speech for gas yet.
+- Step 1, built 26 Dec: typed entry for two gas bills, units in SCM, the same comparison code, screens in three languages. No upload, sample or savings tip for gas yet.
 - Field mapping: energy = gas charge, fuel = other charges based on use, duty = VAT or tax on gas, units = SCM. Fixed, other, arrears and credits are unchanged.
-- Step 2, needs the owner's approval because it changes CONTRACT.md: add `utility: "electricity" | "gas"` to ExplainRequest, so the text and speech say gas and SCM instead of electricity and kWh.
+- Step 2, built 26 Dec after the owner approved the contract change: `utility: "electricity" | "gas"` in ExplainRequest, so the text and speech say gas and SCM instead of electricity and kWh.
 - Step 3, only after a real gas bill passes the smoke test: read gas bills with Extract, using a gas schema.
 - No gas savings tip until we have a sourced way to estimate it. Never reuse the watts formula for gas.
-- Electricity stays first: the real electricity bill test, Redis and live speech come before steps 2 and 3. If they slip, gas stays at step 1.
+- Electricity stays first: the real electricity bill test, Redis and live speech come before step 3.
 
 ## 1. Product
 - Hackathon: Sarvam Year-End Hackathon, track "Save More Money". Hard cutoff 00:00 IST on 30 Dec; our target is 18:00 on 29 Dec.
