@@ -3,9 +3,9 @@
 import { useState } from "react";
 import type { BillFields, ChangeKind, Language, SavingsInput } from "@/lib/contracts";
 import type { CompareResult } from "@/lib/contracts";
-import type { MessageKey, TFunction } from "@/lib/i18n";
+import type { MessageKey, TFunction, Utility } from "@/lib/i18n";
 import { formatPaise, formatRate, formatSignedPaise } from "@/lib/client/format";
-import { Button, Card, SampleBadge } from "./ui";
+import { Alert, Button, Card, SampleBadge } from "./ui";
 import { SavingsPlanner } from "./SavingsPlanner";
 import { ListenPanel } from "./ListenPanel";
 
@@ -36,6 +36,7 @@ function amountColor(paise: number): string {
 export function ResultStep({
   t,
   language,
+  utility,
   isSample,
   oldBill,
   newBill,
@@ -45,6 +46,7 @@ export function ResultStep({
 }: {
   t: TFunction;
   language: Language;
+  utility: Utility;
   isSample: boolean;
   oldBill: BillFields;
   newBill: BillFields;
@@ -151,16 +153,21 @@ export function ResultStep({
         </div>
       </Card>
 
-      <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
-
-      <ListenPanel
-        t={t}
-        language={language}
-        isSample={isSample}
-        oldBill={oldBill}
-        newBill={newBill}
-        savings={savingsInput}
-      />
+      {utility === "gas" ? (
+        <Alert tone="info">{t("gasLimitNote")}</Alert>
+      ) : (
+        <>
+          <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
+          <ListenPanel
+            t={t}
+            language={language}
+            isSample={isSample}
+            oldBill={oldBill}
+            newBill={newBill}
+            savings={savingsInput}
+          />
+        </>
+      )}
     </div>
   );
 }

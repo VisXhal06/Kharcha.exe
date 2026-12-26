@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { BillFields, CompareResult, Language } from "@/lib/contracts";
-import { makeT, type MessageKey } from "@/lib/i18n";
+import { makeT, type MessageKey, type Utility } from "@/lib/i18n";
 import { SAMPLE_NEW, SAMPLE_OLD } from "@/lib/client/sample";
 import { LanguageStep } from "./LanguageStep";
 import { HomeStep } from "./HomeStep";
@@ -24,6 +24,7 @@ const STEP_LABEL_KEYS: Record<Exclude<Step, "language">, MessageKey> = {
 function CurrentStep({
   step,
   language,
+  utility,
   t,
   isSample,
   oldBill,
@@ -33,6 +34,7 @@ function CurrentStep({
   result,
   onTrySample,
   onAddBills,
+  onGasBills,
   onUploadContinue,
   onTypeInstead,
   onCompare,
@@ -41,6 +43,7 @@ function CurrentStep({
 }: {
   step: Exclude<Step, "language">;
   language: Language;
+  utility: Utility;
   t: ReturnType<typeof makeT>;
   isSample: boolean;
   oldBill: BillFields | null;
@@ -50,6 +53,7 @@ function CurrentStep({
   result: Extract<CompareResult, { ok: true }> | null;
   onTrySample: () => void;
   onAddBills: () => void;
+  onGasBills: () => void;
   onUploadContinue: (oldBill: ReadyBill, newBill: ReadyBill) => void;
   onTypeInstead: (oldBill: ReadyBill | null, newBill: ReadyBill | null) => void;
   onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>) => void;
@@ -57,7 +61,7 @@ function CurrentStep({
   onStartOver: () => void;
 }) {
   if (step === "home") {
-    return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} />;
+    return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} />;
   }
   if (step === "upload") {
     return <UploadStep t={t} onContinue={onUploadContinue} onTypeInstead={onTypeInstead} onTrySample={onTrySample} />;
@@ -80,6 +84,7 @@ function CurrentStep({
       <ResultStep
         t={t}
         language={language}
+        utility={utility}
         isSample={isSample}
         oldBill={oldBill}
         newBill={newBill}
@@ -89,13 +94,14 @@ function CurrentStep({
       />
     );
   }
-  return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} />;
+  return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} />;
 }
 
 export function Flow() {
   const [language, setLanguage] = useState<Language | null>(null);
   const [step, setStep] = useState<Step>("language");
   const previousStepRef = useRef<Exclude<Step, "language">>("home");
+  const [utility, setUtility] = useState<Utility>("electricity");
   const [isSample, setIsSample] = useState(false);
   const [oldBill, setOldBill] = useState<BillFields | null>(null);
   const [newBill, setNewBill] = useState<BillFields | null>(null);
@@ -105,7 +111,7 @@ export function Flow() {
   const mainRef = useRef<HTMLElement | null>(null);
   const firstRenderRef = useRef(true);
 
-  const t = language ? makeT(language) : null;
+  const t = language ? makeT(language, utility) : null;
 
   useEffect(() => {
     if (!language) return;
@@ -151,6 +157,17 @@ export function Flow() {
     setStep("upload");
   }, []);
 
+  const handleGasBills = useCallback(() => {
+    setUtility("gas");
+    setIsSample(false);
+    setOldBill(null);
+    setNewBill(null);
+    setOldEvidence({});
+    setNewEvidence({});
+    setResult(null);
+    setStep("confirm");
+  }, []);
+
   const handleUploadContinue = useCallback((oldData: ReadyBill, newData: ReadyBill) => {
     setIsSample(false);
     setOldBill(oldData.fields);
@@ -190,11 +207,13 @@ export function Flow() {
     setOldEvidence({});
     setNewEvidence({});
     setResult(null);
+    setUtility("electricity");
     setStep("home");
   }, []);
 
   const handleBack = () => {
     if (step === "upload") setStep("home");
+    else if (step === "confirm" && utility === "gas") handleStartOver();
     else if (step === "confirm") setStep(isSample ? "home" : "upload");
     else if (step === "result") setStep("confirm");
     else if (step === "language" && language) setStep(previousStepRef.current);
@@ -256,6 +275,7 @@ export function Flow() {
         <CurrentStep
           step={step}
           language={language}
+          utility={utility}
           t={t}
           isSample={isSample}
           oldBill={oldBill}
@@ -265,6 +285,7 @@ export function Flow() {
           result={result}
           onTrySample={handleTrySample}
           onAddBills={handleAddBills}
+          onGasBills={handleGasBills}
           onUploadContinue={handleUploadContinue}
           onTypeInstead={handleTypeInstead}
           onCompare={handleCompare}

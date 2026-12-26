@@ -8,10 +8,12 @@ export function HomeStep({
   t,
   onTrySample,
   onAddBills,
+  onGasBills,
 }: {
   t: TFunction;
   onTrySample: () => void;
   onAddBills: () => void;
+  onGasBills: () => void;
 }) {
   return (
     <div className="space-y-5">
@@ -71,6 +73,16 @@ export function HomeStep({
           {t("addBills")}
         </Button>
         <p className="mt-3 text-xs text-[#57534e]">{t("typedEntryNote")}</p>
+      </section>
+
+      <section className="card p-4 sm:p-5" aria-labelledby="gas-heading">
+        <h2 id="gas-heading" className="text-lg font-bold">
+          {t("gasBills")}
+        </h2>
+        <p className="mt-1 text-sm text-[#57534e]">{t("gasBillsNote")}</p>
+        <Button variant="secondary" block className="mt-4 !min-h-[3rem]" onClick={onGasBills}>
+          {t("gasBills")}
+        </Button>
       </section>
     </div>
   );
