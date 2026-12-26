@@ -61,18 +61,33 @@ const rate = /\b(?:tariffs?|rates?|prices? per unit)\b|टैरिफ|टेर
 const rise = /\b(?:rose|risen|rise|rises|up|higher|more expensive|increas\w*|rais\w*|hik\w*|grew|climbed)\b|बढ़|बढ|वृद्धि|महंग|महँग|વધ|વૃદ્ધિ|મોંઘ/iu;
 const fall = /\b(?:fell|fallen|fall|down|lower|less expensive|decreas\w*|dropp?ed|reduc\w*|declin\w*|cheaper)\b|घट|गिर|कमी|कम (?:हु|है|हो|रहा)|ઘટ|ઘટાડ|ઓછ[ુંાીો]* (?:થ|છ|હત)/iu;
 const flat = /\b(?:unchanged|same|no change|did not change|didn't change)\b|बदलाव नहीं|कोई अंतर नहीं|बराबर रह|ફેરફાર (?:થયો )?નથી|બદલાયું નથી|સરખું રહ/iu;
-const numberToken = /([+-]?)\s*₹?\s*([+-]?)(\d+(?:\.\d+)?|\.\d+)/g;
+const numberToken = /([+-]?)\s*(₹?)\s*([+-]?)(\d+(?:\.\d+)?|\.\d+)(\s*(?:rupees?|रुपय|रुपए|रु|રૂપિયા|રૂ))?/giu;
+const savingWords = /\bsav(?:e|es|ed|ing|ings)\b|बचत|बचा|બચત|બચાવ|બચી/iu;
+// The request never names the appliance, so any specific one is invented.
+const applianceNames = /\b(?:fan|ac|air conditioner|geyser|heater|fridge|refrigerator|cooler|iron|tv)s?\b|पंख|गीज़र|गीजर|हीटर|फ्रिज|कूलर|एसी|પંખ|ગીઝર|હીટર|ફ્રિજ|કૂલર|એસી/iu;
+const languageNames = { "en-IN": "English", "hi-IN": "Hindi in Devanagari script", "gu-IN": "Gujarati in Gujarati script" };
 
-function grounded(text: string, changePaise: number, amounts: (number | string | null | undefined)[]) {
+function inLanguage(text: string, language: ExplainRequest["language"]) {
+  const gujarati = /\p{Script=Gujarati}/u.test(text), devanagari = /\p{Script=Devanagari}/u.test(text);
+  if (language === "en-IN") return !gujarati && !devanagari;
+  const latin = text.match(/[a-z]+/gi) ?? [];
+  return (language === "gu-IN" ? gujarati && !devanagari : devanagari && !gujarati)
+    && latin.every(word => /^(?:kwh|w|watts?|units?|rs|inr)$/i.test(word));
+}
+
+type Quantity = number | string | null | undefined;
+function grounded(text: string, changePaise: number, money: Quantity[], counts: Quantity[], hasSavings: boolean) {
   let normalized = normalize(text);
+  if (applianceNames.test(normalized) || (!hasSavings && savingWords.test(normalized))) return false;
   // Treat every uninterrupted comma-separated digit sequence as one numeral.
   const groups = normalized.match(/\d+(?:,\d+)+/g) ?? [];
   if (groups.some(group => !/^(?:\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})$/.test(group))) return false;
-  normalized = normalized.replace(/(?<=\d),(?=\d)/g, "").replace(/\bRs\.(?=\s*\d)/gi, "Rs");
+  normalized = normalized.replace(/(?<=\d),(?=\d)/g, "").replace(/(?:\b(?:Rs|INR)|रु|રૂ)\.?(?=\s*[+-]?\d)/giu, "₹");
   if (/\d[eE][+-]?\d|\d\.\d+\.|\d\.\./.test(normalized.replace(/\.(?=\s|$)/g, ""))) return false;
   if (quantityWords.test(normalized) || /\p{Nd}/u.test(normalized.replace(/\d/g, ""))) return false;
-  const allowed = new Set(amounts.filter(value => value != null).map(value => String(value).replace("₹", ""))
+  const known = (amounts: Quantity[]) => new Set(amounts.filter(value => value != null).map(value => String(value).replace("₹", ""))
     .map(value => (value.startsWith("-") ? "-" : "") + magnitude(value.replace(/^-/, ""))));
+  const allowedMoney = known(money), allowedCounts = known(counts);
   const change = magnitude(rupees(Math.abs(changePaise)).slice(1));
   let foundChange = false;
   const sentences = normalized.split(/\.(?!\d)|[!?।\n]+/u).filter(sentence => sentence.trim());
@@ -82,7 +97,7 @@ function grounded(text: string, changePaise: number, amounts: (number | string |
       if (rate.test(clause) && rise.test(clause)) return false;
       let mentionsChange = false;
       for (const match of clause.matchAll(numberToken)) {
-        const [, before, after, digits] = match;
+        const [, before, symbol, after, digits, word] = match;
         if (before && after) return false;
         const sign = before || after;
         const value = magnitude(digits);
@@ -90,7 +105,10 @@ function grounded(text: string, changePaise: number, amounts: (number | string |
           if ((sign === "-" && changePaise >= 0) || (sign === "+" && changePaise < 0)) return false;
           mentionsChange = true;
           foundChange = true;
-        } else if (!allowed.has((sign === "-" ? "-" : "") + value)) return false;
+        } else {
+          const signed = (sign === "-" ? "-" : "") + value;
+          if (!allowedMoney.has(signed) && (symbol || word || !allowedCounts.has(signed))) return false;
+        }
       }
       if (mentionsChange || /\b(?:bill|current charges)\b|बिल|शुल्क|બિલ|ચાર્જ/iu.test(clause)) {
         const saysLess = /\b(?:was|is|paid)\s+[^,;]*\bless\b|\bless than (?:before|last)\b/iu.test(clause);
@@ -117,18 +135,24 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
   const savings = estimate && input.savings ? { ...input.savings, unitsSaved: estimate.units,
     estimatedSavings: rupees(estimate.paise) } : null;
   const facts = { change: rupees(comparison.changePaise), oldUnits: oldBill.units, newUnits: newBill.units,
-    oldBillingDays: oldBill.billingDays, newBillingDays: newBill.billingDays, parts, savings,
-    arrears: rupees(comparison.separate.arrearsPaise), credits: rupees(comparison.separate.creditsPaise) };
+    oldBillingDays: oldBill.billingDays, newBillingDays: newBill.billingDays, parts,
+    // Leave out absent amounts: given a zero or null, the model writes a sentence about it.
+    ...(savings && { savings }),
+    ...(comparison.separate.arrearsPaise && { arrears: rupees(comparison.separate.arrearsPaise) }),
+    ...(comparison.separate.creditsPaise && { credits: rupees(comparison.separate.creditsPaise) }) };
+  const draft = template(input, comparison.changePaise, parts[0], savings?.estimatedSavings);
   const reply = await sarvam("/v2/chat/completions", { paid: request, body: JSON.stringify({
     model: "sarvam-105b-conversations", response_format: { type: "json_schema", json_schema: {
       name: "bill_explanation", strict: true, schema: { type: "object", properties: { text: { type: "string" } },
         required: ["text"], additionalProperties: false },
     } }, messages: [
-      { role: "system", content: "Explain the change in current electricity charges and its largest cause in " + language +
-        ". Use at most three short, simple sentences a household can follow. State the change amount and its direction." +
+      { role: "system", content: "Explain the change in current electricity charges and its largest cause in " + languageNames[language] +
+        ". Write every word in that language. Follow the meaning of the draft and make it warm and natural." +
+        " Use at most three short, simple sentences a household can follow. State the change amount and its direction." +
         " Use only numbers from the facts, written as digits. Never use percentages or claim the tariff or rate was raised." +
-        " Describe any savings as an estimate." },
-      { role: "user", content: JSON.stringify(facts) },
+        " Write ₹ only before money, never before units, days, hours or watts. Never name a specific appliance." +
+        (savings ? " Describe the savings as an estimate." : " Do not mention savings.") },
+      { role: "user", content: JSON.stringify({ ...facts, draft }) },
     ],
   }) });
   const response = completion.safeParse(reply);
@@ -137,11 +161,13 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
     let parsed: unknown;
     try { parsed = JSON.parse(content); } catch { /* Invalid model output uses the localized template. */ }
     const result = wording.safeParse(parsed);
-    const allowed = [facts.change, facts.arrears, facts.credits, oldBill.units, newBill.units, oldBill.billingDays,
-      newBill.billingDays, ...parts.map(part => part.amount), ...Object.values(savings ?? {})];
-    if (result.success && grounded(result.data.text, comparison.changePaise, allowed)) {
+    const money = [facts.change, facts.arrears, facts.credits, savings?.estimatedSavings, ...parts.map(part => part.amount)];
+    const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays,
+      savings?.unitsSaved, savings?.watts, savings?.quantity, savings?.fewerHoursPerDay, savings?.days];
+    if (result.success && inLanguage(result.data.text, language)
+      && grounded(result.data.text, comparison.changePaise, money, counts, savings !== null)) {
       return { source: "model" as const, text: result.data.text };
     }
   }
-  return { source: "template" as const, text: template(input, comparison.changePaise, parts[0], savings?.estimatedSavings) };
+  return { source: "template" as const, text: draft };
 }

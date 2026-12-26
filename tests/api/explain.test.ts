@@ -9,11 +9,14 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetcher); vi.stubEnv("SARVAM_API_KEY", "mock"); vi.stubEnv("REDIS_URL", "");
 });
 afterEach(() => { fetcher.mockReset(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
-async function reply(language: string, text: string, change = 61350) {
+// Match the request language to the script so the language check cannot mask the number checks.
+const languageOf = (text: string) => /[\u0A80-\u0AFF]/.test(text) ? "gu-IN" : /[\u0900-\u097F]/.test(text) ? "hi-IN" : "en-IN";
+async function reply(language: string, text: string, change = 61350, withSavings = true) {
   fetcher.mockResolvedValueOnce(Response.json({ choices: [{ message: { content: JSON.stringify({ text }) } }] }));
   const response = await POST(new Request("http://local", { method: "POST", body: JSON.stringify({ oldBill: sample,
     newBill: { ...sample, periodStart: "2026-02-01", periodEnd: "2026-03-01", units: 279, billingDays: 62,
-      energyPaise: sample.energyPaise + change }, language, savings: { watts: 1500, quantity: 1, fewerHoursPerDay: 1, days: 30 } }) }));
+      energyPaise: sample.energyPaise + change }, language,
+    ...(withSavings ? { savings: { watts: 1500, quantity: 1, fewerHoursPerDay: 1, days: 30 } } : {}) }) }));
   expect(response.status).toBe(200);
   return response.json();
 }
@@ -38,7 +41,7 @@ it.each([
   "बिल 613.50 प्रतिशत बढ़ा।", "બિલ 613.50 લાખ વધ્યું.", "Your bill rose by 613.50 because the tariff was raised.",
   "बिल 613.50 बढ़ा क्योंकि बिजली की दर बढ़ी।", "બિલ 613.50 વધ્યું કારણ કે વીજદર વધ્યો.", "You used 279 units.",
 ])("falls back for %s", async text => {
-  expect((await reply("en-IN", text)).source).toBe("template");
+  expect((await reply(languageOf(text), text)).source).toBe("template");
 });
 it.each([["en-IN", "fell"], ["gu-IN", "ઘટ"], ["hi-IN", "घट"]])("localizes falling and unchanged templates in %s", async (language, word) => {
   const falling = await reply(language, "?", -61350);
@@ -64,5 +67,28 @@ it.each([
   "Your bill was 613.50 cheaper.", "आपका बिल 613.50 कम हुआ।", "તમારું બિલ 613.50 ઓછું થયું.",
   "Your bill rose by ₹613.5 and usage was 1e1 units.", "Your bill rose by 6,13.5.",
 ])("rejects a contradictory or ungrounded amount in %s", async text => {
-  expect((await reply("en-IN", text)).source).toBe("template");
+  expect((await reply(languageOf(text), text)).source).toBe("template");
+});
+// Wording seen in live replies on synthetic bills.
+it.each([
+  ["hi-IN", "Your current electricity charges changed by ₹613.50 to a higher amount."],
+  ["gu-IN", "आपका बिल ₹613.50 बढ़ा।"],
+  ["en-IN", "તમારું બિલ ₹613.50 વધ્યું."],
+])("rejects a reply in the wrong language for %s", async (language, text) => {
+  expect((await reply(language, text)).source).toBe("template");
+});
+it.each([
+  "आपका बिजली बिल ₹613.50 बढ़कर ₹279 यूनिट और 62 दिनों के हिसाब से बना है।",
+  "Your bill rose by ₹613.50 for Rs 279 units.", "તમારું બિલ ₹613.50 વધ્યું, 279 રૂપિયા.",
+  "જો તમે 1500 વોટનો પંખો બંધ કરો તો બચત થાય. તમારું બિલ ₹613.50 વધ્યું.",
+])("rejects units written as money and invented appliances in %s", async text => {
+  expect((await reply(languageOf(text), text)).source).toBe("template");
+});
+it.each([
+  "Your bill rose by ₹613.50. Estimated savings are ₹0.00.", "તમારું બિલ ₹613.50 વધ્યું. અંદાજિત બચત થશે.",
+  "आपका बिल ₹613.50 बढ़ा। अनुमानित बचत होगी।",
+])("rejects a savings claim when none was requested in %s", async text => {
+  expect((await reply(languageOf(text), text, 61350, false)).source).toBe("template");
+  const facts = JSON.parse(JSON.parse(fetcher.mock.calls[0][1].body).messages[1].content);
+  for (const key of ["savings", "arrears", "credits"]) expect(facts).not.toHaveProperty(key);
 });
