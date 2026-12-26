@@ -1,5 +1,7 @@
 # Kharcha.exe
 
+Live: https://kharcha-exe.vercel.app (sample bills only for now; bill upload, live explanations and speech are not switched on yet)
+
 **Why did my electricity bill go up, and what will lower the next one?**
 
 Kharcha.exe compares two electricity bills and explains what changed, by voice and text, in Gujarati, Hindi and English. Built for the Sarvam Year-End Hackathon, Save More Money track.

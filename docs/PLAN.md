@@ -3,13 +3,19 @@
 ## Status, 26 Dec 2026, evening
 - Built and joined on main: P0-1 to P0-6 (sample demo, upload, confirm, result, savings, text and speech in three languages).
 - Tested only with synthetic bills, on one computer. Results are in EVALUATION.md.
-- Not done: real bill test, review by Gujarati and Hindi speakers, phone test, Redis, deployment, P1 features.
+- Not done: real bill test, review by Gujarati and Hindi speakers, test on a real phone, Redis, P1 features.
 
 ### Change from the plan: we built before the real-bill gate
 - Section 7 said to wait for real bill results before building upload, bill APIs or UI. No real bills were available on 26 Dec, so on 26 Dec the UI and backend were built first, using synthetic bills.
 - Gained: most of the 27 Dec work and the savings action are finished early.
 - Risk: we still do not know if Extract reads real bills or phone photos. If it fails, typed entry leads and the upload screen must change.
-- The gate still applies before we deploy publicly or claim that bill reading works.
+- The gate still applies before we claim that bill reading works.
+
+### Deployment, 26 Dec
+- The owner chose to deploy before the real-bill gate. Live at https://kharcha-exe.vercel.app (Vercel project `kharcha-exe`, framework preset Next.js).
+- Works live: the sample bills, comparison and saved explanation.
+- Off until `SARVAM_API_KEY` and `REDIS_URL` are set in Vercel: bill upload, live explanations and speech. The app refuses paid calls without Redis.
+- GitHub is not connected to Vercel, so a push does not deploy by itself.
 
 ## 1. Product
 - Hackathon: Sarvam Year-End Hackathon, track "Save More Money". Hard cutoff 00:00 IST on 30 Dec; our target is 18:00 on 29 Dec.
