@@ -4,9 +4,9 @@
 
 Kharcha.exe compares two electricity bills and explains what changed, by voice and text, in Gujarati, Hindi and English. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 26 Dec 2026: in development.** There is no working demo yet, and reading real bills has not been tested. Features below are planned until this note changes.
+> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. Reading real bills has not been tested, and there is no public demo yet.
 
-## How it will work
+## How it works
 1. Add two bills from the same connection, as PDF or photo, or type the numbers.
 2. Check and correct every number.
 3. See the change split into a longer billing period, higher daily use, a different average cost per unit, and other charges.
@@ -15,16 +15,22 @@ Kharcha.exe compares two electricity bills and explains what changed, by voice a
 
 AI reads the bill and words the explanation. Plain code does every calculation.
 
-## Planned Sarvam use
+## Sarvam use
 | Product | Job |
 |---|---|
 | Document AI Extract | Read the bill |
 | Sarvam 105B | Explain the calculated result |
 | Bulbul | Speak the answer |
-| Saaras and Prism | Voice questions, if time allows |
+| Saaras and Prism | Voice questions (planned, not built) |
 
 ## Run it
-The app code is being built on `feat/foundation` and is not on `main` yet. Setup steps will be added here when it is merged and checked. Copy `.env.example` to `.env.local` for your own keys, and never commit that file.
+1. Install the packages: `npm ci`
+2. Copy `.env.example` to `.env.local` and set `SARVAM_API_KEY` and `SIGNING_SECRET` (any long random text). Never commit this file.
+3. Start the app: `npm run dev`, then open http://localhost:3000
+
+The sample bills work without a key. `REDIS_URL` is optional locally and required in production, where it enforces the daily call limits.
+
+Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. These use mocks and spend no Sarvam credits.
 
 ## Privacy
 The app is designed not to store bills on its own server. Bills are sent to Sarvam for reading. This repo must contain synthetic bills only.
