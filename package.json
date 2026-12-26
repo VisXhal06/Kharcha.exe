@@ -1,0 +1,39 @@
+{
+  "name": "kharcha-exe",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke:extract": "node --env-file=.env.local --experimental-strip-types scripts/smoke/extract.ts"
+  },
+  "dependencies": {
+    "clsx": "2.1.1",
+    "next": "16.5.1",
+    "react": "19.2.3",
+    "react-dom": "19.2.3",
+    "tailwind-merge": "3.7.1",
+    "zod": "4.6.6"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "eslint": "9.39.4",
+    "eslint-config-next": "16.5.1",
+    "shadcn": "4.23.0",
+    "tailwindcss": "3.4.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.9",
+    "@playwright/test": "1.61.1",
+    "postcss": "8.5.25",
+    "autoprefixer": "10.5.2"
+  },
+  "overrides": {
+    "postcss": "$postcss"
+  }
+}
