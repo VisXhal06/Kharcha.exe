@@ -6,7 +6,7 @@ Live: https://kharcha-exe.vercel.app (sample bills only for now; bill upload, li
 
 Kharcha.exe compares two electricity bills and explains what changed, by voice and text, in Gujarati, Hindi and English. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. Reading real bills has not been tested, and there is no public demo yet.
+> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. The public site runs the sample bills only. Reading real bills has not been tested.
 
 ## How it works
 1. Add two bills from the same connection, as PDF or photo, or type the numbers.
