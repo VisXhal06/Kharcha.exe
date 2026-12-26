@@ -26,7 +26,7 @@ These are clean images made from our own sample files, so they say nothing about
 
 Live calls at commit 2ecc518, one pair of synthetic bills, half with a savings estimate. Replies took about 1 second. "Numbers all correct" means every number matched a calculated value for that bill pair.
 
-Speech: one live clip per language returned playable WAV data in 9 to 14 seconds, with the three requests sent together. Nobody has listened to them yet.
+Speech: one live clip per language returned playable WAV data in 9 to 14 seconds when three requests were sent together. Sent one at a time, four clips took 1.7 to 3.7 seconds each. Nobody has listened to them yet.
 
 ## 4. People
 Get consent first. No names.
@@ -36,4 +36,4 @@ Get consent first. No names.
 
 ## Known failures
 - Fixed in 2ecc518: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
-- Open: speech takes 9 to 14 seconds, too slow for a smooth demo.
+- Open: speech slowed to 9 to 14 seconds with three requests at once. One at a time it takes 2 to 4 seconds.
