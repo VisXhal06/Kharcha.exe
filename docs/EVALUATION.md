@@ -31,6 +31,8 @@ Speech: one live clip per language returned playable WAV data in 9 to 14 seconds
 
 Piped gas, 26 Dec, made-up bills, one live call per case: a rising bill used the model's wording in 3 of 3 languages, a falling bill used the fixed template in 3 of 3. No reply mentioned electricity or kWh. Speech for the three rising cases returned WAV data in 3.3, 5.3 and 7.5 seconds, with requests overlapping. No speaker has checked the wording.
 
+Live site, 26 Dec, made-up bills, one call each, sent at the same time: Gujarati electricity and Hindi gas explanations used the model's wording in 2.1 and 2.7 seconds, with correct numbers. Speech took 7.0 and 5.9 seconds. The newer synthetic bill uploaded and was read in 10 seconds, 12 of 12 fields correct. Another browser session could not open that bill (404).
+
 ## 4. People
 Get consent first. No names.
 
@@ -38,6 +40,7 @@ Get consent first. No names.
 |---|---|---|---|---|
 
 ## Known failures
+- Open: one live Hindi gas reply had correct numbers but an odd last sentence, telling the user to pay the bill for 62 days. Our checks do not catch wording like this.
 - Open: all three live replies for a falling gas bill were rejected by our wording checks, so users saw the fixed template. The cause is not confirmed. Falling electricity bills need the same live check.
 - Fixed in 91ede82: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
 - Open: speech slowed to 9 to 14 seconds with three requests at once. One at a time it took 2 to 4 seconds in four tries, then 19 seconds in a later one.
