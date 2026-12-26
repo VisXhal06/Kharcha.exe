@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560" role="img" aria-label="Synthetic sample electricity bill 1">
+  <defs>
+    <pattern id="wm1" width="180" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">
+      <text x="0" y="60" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#b45309" opacity="0.12">SAMPLE DATA</text>
+    </pattern>
+  </defs>
+  <rect width="420" height="560" rx="14" fill="#fffdf7" stroke="#d6c8ad" stroke-width="2"/>
+  <rect x="18" y="18" width="384" height="524" rx="8" fill="url(#wm1)"/>
+  <text x="32" y="50" font-family="Arial, sans-serif" font-size="12" font-weight="700" fill="#b45309" letter-spacing="2">SAMPLE BILL - SYNTHETIC DATA</text>
+  <text x="32" y="82" font-family="Georgia, serif" font-size="22" font-weight="700" fill="#1c1917">Nagrik Vidyut Board</text>
+  <text x="32" y="101" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Fictional electricity supply. No real company or logo.</text>
+  <line x1="32" y1="116" x2="388" y2="116" stroke="#d6c8ad" stroke-dasharray="5 5"/>
+  <text x="32" y="144" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">OLDER BILLING PERIOD</text>
+  <text x="32" y="170" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Period</text>
+  <text x="388" y="170" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">01 Jan 2026 to 01 Mar 2026</text>
+  <text x="32" y="194" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Billing days</text>
+  <text x="388" y="194" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">60</text>
+  <text x="32" y="218" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Units used</text>
+  <text x="388" y="218" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">200 kWh</text>
+  <line x1="32" y1="236" x2="388" y2="236" stroke="#e7ddc9"/>
+  <text x="32" y="264" font-family="Arial, sans-serif" font-size="13" font-weight="700" fill="#1c1917">CURRENT CHARGES</text>
+  <text x="32" y="292" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Energy charge</text>
+  <text x="388" y="292" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">Rs 1,000.00</text>
+  <text x="32" y="316" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Fuel surcharge</text>
+  <text x="388" y="316" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">Rs 100.00</text>
+  <text x="32" y="340" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Electricity duty</text>
+  <text x="388" y="340" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">Rs 100.00</text>
+  <text x="32" y="364" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Fixed charge</text>
+  <text x="388" y="364" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">Rs 100.00</text>
+  <text x="32" y="388" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Other current charges</text>
+  <text x="388" y="388" text-anchor="end" font-family="Arial, sans-serif" font-size="12" fill="#1c1917">Rs 0.00</text>
+  <line x1="32" y1="408" x2="388" y2="408" stroke="#d6c8ad" stroke-dasharray="5 5"/>
+  <text x="32" y="440" font-family="Georgia, serif" font-size="17" font-weight="700" fill="#1c1917">Total payable</text>
+  <text x="388" y="440" text-anchor="end" font-family="Georgia, serif" font-size="19" font-weight="700" fill="#1c1917">Rs 1,300.00</text>
+  <text x="32" y="470" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Arrears and late fees: Rs 0.00</text>
+  <text x="32" y="492" font-family="Arial, sans-serif" font-size="12" fill="#57534e">Credits: Rs 0.00</text>
+  <text x="32" y="524" font-family="Arial, sans-serif" font-size="10" fill="#78716c">Synthetic sample created for Kharcha.exe. Not a real bill.</text>
+</svg>
