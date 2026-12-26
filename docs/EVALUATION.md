@@ -15,7 +15,7 @@ These are clean images made from our own sample files, so they say nothing about
 ## 2. Calculations
 | Date | Commit | Tests passed / total | Notes |
 |---|---|---|---|
-| 26 Dec 2026 | 2ecc518 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
+| 26 Dec 2026 | 91ede82 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
 
 ## 3. Explanation and speech
 | Language | Cases | Numbers all correct | Template used | Checked by a speaker |
@@ -24,7 +24,7 @@ These are clean images made from our own sample files, so they say nothing about
 | Hindi | 4 | 4 / 4 | 0 / 4 | No |
 | English | 4 | 4 / 4 | 0 / 4 | No |
 
-Live calls at commit 2ecc518, one pair of synthetic bills, half with a savings estimate. Replies took about 1 second. "Numbers all correct" means every number matched a calculated value for that bill pair.
+Live calls at commit 91ede82, one pair of synthetic bills, half with a savings estimate. Replies took about 1 second. "Numbers all correct" means every number matched a calculated value for that bill pair.
 
 Speech: one live clip per language returned playable WAV data in 9 to 14 seconds when three requests were sent together. Sent one at a time, four clips took 1.7 to 3.7 seconds each. Nobody has listened to them yet.
 
@@ -35,5 +35,5 @@ Get consent first. No names.
 |---|---|---|---|---|
 
 ## Known failures
-- Fixed in 2ecc518: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
+- Fixed in 91ede82: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
 - Open: speech slowed to 9 to 14 seconds with three requests at once. One at a time it takes 2 to 4 seconds.

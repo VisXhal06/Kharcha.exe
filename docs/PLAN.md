@@ -1,5 +1,16 @@
 # Kharcha.exe build plan
 
+## Status, 26 Dec 2026, evening
+- Built and joined on main: P0-1 to P0-6 (sample demo, upload, confirm, result, savings, text and speech in three languages).
+- Tested only with synthetic bills, on one computer. Results are in EVALUATION.md.
+- Not done: real bill test, review by Gujarati and Hindi speakers, phone test, Redis, deployment, P1 features.
+
+### Change from the plan: we built before the real-bill gate
+- Section 7 said to wait for real bill results before building upload, bill APIs or UI. No real bills were available on 26 Dec, so on 26 Dec the UI and backend were built first, using synthetic bills.
+- Gained: most of the 27 Dec work and the savings action are finished early.
+- Risk: we still do not know if Extract reads real bills or phone photos. If it fails, typed entry leads and the upload screen must change.
+- The gate still applies before we deploy publicly or claim that bill reading works.
+
 ## 1. Product
 - Hackathon: Sarvam Year-End Hackathon, track "Save More Money". Hard cutoff 00:00 IST on 30 Dec; our target is 18:00 on 29 Dec.
 - Question we answer: "Why did my bijli bill go up, and what will lower the next one?"
@@ -40,13 +51,14 @@
 - Routes: POST /api/bills (start extraction), GET /api/bills/[token] (status and fields), POST /api/explain, POST /api/speech, POST /api/ask (P1), GET /api/health. The calculation runs from the same shared code in browser and server.
 - Folders: app/, components/, lib/calc/, lib/sarvam/, lib/i18n/, public/samples/, scripts/smoke/, tests/.
 
-## 5. Sarvam use (checked against docs on 26 Dec; no live call made yet)
+## 5. Sarvam use (checked against docs and with live calls on synthetic data, 26 Dec)
 - Auth header `api-subscription-key`; the key stays on the server.
 - Bills: Document AI Extract. POST /doc-ai/v1/job/extract with file and JSON Schema, poll /status every 5+ seconds, then GET /results. It returns confidence, page and normalized box per field. Basic mode Rs 1 per page, advanced Rs 2.50.
 - Explanation: `sarvam-105b-conversations` on /v2/chat/completions, given only the calculated facts. If the reply contains a number not in those facts, use our fixed template in that language.
 - Speech: `bulbul:v4-flash`, always set explicitly because the default is v3. Codes gu-IN, hi-IN, en-IN.
 - Voice question (P1): `saaras:v4`, 20-second clips, then Prism picks one of: why did it rise, biggest cause, how to save, something else. Buttons do the same job if voice fails.
-- UNVERIFIED: Extract accuracy on real electricity bills, JSON-schema output on 105B, speech pricing, all Gujarat tariff figures.
+- Verified live: JSON-schema output on 105B, speech in all three languages, Extract on two clean synthetic bills.
+- UNVERIFIED: Extract accuracy on real electricity bills, speech pricing, all Gujarat tariff figures.
 
 ## 6. Failure and safety rules
 - Unreadable photo: ask for the PDF, then offer typed entry. Password-protected PDF: explain and offer typed entry.
@@ -55,10 +67,10 @@
 - The public repo contains synthetic bills only.
 
 ## 7. Build order and gates (IST)
-- 26 Dec: commit the project docs, scaffold the app, write calculation tests before implementing the calculations, and prepare the Extract smoke script. The owner then runs it on two consecutive bills, each as a PDF and a phone photo, and reports pass or fail for units, dates, charges and total. Wait for those results and the owner's go-ahead before starting upload, bill-processing APIs or UI work.
+- 26 Dec: commit the project docs, scaffold the app, write calculation tests before implementing the calculations, and prepare the Extract smoke script. The owner then runs it on two consecutive bills, each as a PDF and a phone photo, and reports pass or fail for units, dates, charges and total. Wait for those results and the owner's go-ahead before starting upload, bill-processing APIs or UI work. (Changed on 26 Dec: see Status.)
 - Gate: photos fail means PDF-first; both fail means typed entry leads, and we say so openly.
-- 27 Dec: sample demo, upload, confirm, result, explanation and speech, live on HTTPS and tested on a phone.
-- 28 Dec: savings action, voice question, about 10 bills measured, 3 real users. Feature freeze in the evening.
+- 27 Dec: real bill test first, then fixes, language review, Redis, live on HTTPS and tested on a phone.
+- 28 Dec: voice question, about 10 bills measured, 3 real users. Feature freeze in the evening.
 - 29 Dec: fixes, README, 2-minute video, submit by 18:00.
 - If late, cut in this order: shareable summary, image highlight, voice question. Never cut the confirm screen or tests.
 

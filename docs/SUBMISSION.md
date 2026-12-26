@@ -6,7 +6,7 @@ Target: 18:00 IST on 29 Dec 2026. Hard cutoff: 00:00 IST on 30 Dec. The leaderbo
 - [ ] Luma registration confirmed for every team member
 - [ ] Joined Discord and read #rules
 - [ ] Final form and its requirements found (shared on Discord before 30 Dec)
-- [ ] Track chosen: Save More Money
+- [x] Track chosen: Save More Money
 
 ## Every day
 - [ ] Real work committed and pushed to the public repo
