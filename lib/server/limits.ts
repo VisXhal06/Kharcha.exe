@@ -20,7 +20,7 @@ function connect(url: string) {
 }
 let connection: ReturnType<typeof connect> | undefined;
 function cap(value: string | undefined, fallback: number) {
-  if (value === undefined) return fallback;
+  if (!value) return fallback;
   if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Failure("provider_error");
   return Number(value);
 }
@@ -34,7 +34,7 @@ export async function reserveCall(request: Request) {
   const address = process.env.VERCEL === "1" && request.headers.get("x-vercel-forwarded-for") || "shared";
   const visitor = digest("quota", address.split(",")[0].trim());
   const prefix = "kharcha:{" + new Date().toISOString().slice(0, 10) + "}:";
-  const limits = [cap(process.env.VISITOR_DAILY_CALL_CAP, 12), cap(process.env.DAILY_CALL_CAP, 100)];
+  const limits = [cap(process.env.MAX_CALLS_PER_VISITOR, 12), cap(process.env.MAX_CALLS_PER_DAY, 100)];
   const pending = connection ??= connect(url);
   try {
     const client = await pending;

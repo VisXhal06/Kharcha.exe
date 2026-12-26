@@ -20,8 +20,11 @@ export async function sarvam(path: string, options: {
     });
     if (response.ok) return response.json();
     await response.body?.cancel();
-    const limited = response.status === 429 || response.status === 402;
-    const error = new Failure(limited ? "limit_reached" : "provider_error");
+    if (response.status === 413) throw new Failure("file_too_large");
+    if (path === "/doc-ai/v1/job/extract" && (response.status === 400 || response.status === 422)) {
+      throw new Failure("unreadable");
+    }
+    const error = new Failure("provider_error");
     if (options.retry === false || attempt === 2 || !(response.status === 429 || response.status >= 500)) throw error;
     const after = response.headers.get("retry-after");
     const wait = after && /^\d+$/.test(after) ? Number(after) * 1000 : Date.parse(after ?? "") - Date.now();

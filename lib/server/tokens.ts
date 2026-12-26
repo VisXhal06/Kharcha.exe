@@ -3,7 +3,7 @@ import { Failure } from "./http";
 
 const runtime = globalThis as typeof globalThis & { kharchaDevelopmentSigningKey?: Buffer };
 export function digest(purpose: string, ...values: string[]) {
-  const secret = process.env.API_SIGNING_SECRET;
+  const secret = process.env.SIGNING_SECRET;
   if (!secret && process.env.NODE_ENV === "production") throw new Failure("provider_error");
   const key = secret || (runtime.kharchaDevelopmentSigningKey ??= randomBytes(32));
   return createHmac("sha256", key).update(JSON.stringify([purpose, ...values])).digest("base64url");

@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     if (file.size > limit) throw new Failure("file_too_large");
     const owner = randomBytes(32).toString("base64url");
     const binding = digest("owner", owner);
-    const token = sign("bill", await startJob(file, request), binding);
+    const token = sign("bill", JSON.stringify(await startJob(file, request)), binding);
     const response = json({ token, pollAfterMs }, 202);
     const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
     response.headers.set("set-cookie", jobCookie(token) + "=" + owner + "; Path=/api/bills/; HttpOnly; SameSite=Strict; Max-Age=1800" + secure);
