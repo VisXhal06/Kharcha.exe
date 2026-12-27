@@ -87,3 +87,77 @@ it.each([
   const { fields } = await (await poll(token, res.headers.get("set-cookie")!.split(";")[0])).json();
   expect(fields[field + "Paise" in fields ? field + "Paise" : field]).toBe(expected);
 });
+
+function billForm(utility?: string) {
+  const form = new FormData();
+  form.set("file", new Blob(["%PDF-1.7 sample"], { type: "image/png" }), "sample-secret.png");
+  if (utility !== undefined) form.set("utility", utility);
+  return POST(new Request("http://local/api/bills", { method: "POST", body: form }));
+}
+
+function sarvamSchema() {
+  return JSON.parse((provider.mock.calls[0][1].body as FormData).get("schema") as string);
+}
+
+it("treats a missing utility as electricity and calls Sarvam with the electricity schema", async () => {
+  provider.mockResolvedValueOnce(Response.json({ job_id: "sample-job" }));
+  const res = await billForm();
+  expect(res.status).toBe(202);
+  expect(provider).toHaveBeenCalledTimes(1);
+  const schema = sarvamSchema();
+  expect(schema.properties.units.description).toBe("Billed electricity in kWh");
+  expect(schema.properties.energy.description).toBe("Energy charge alone");
+});
+
+it("accepts utility=electricity and calls Sarvam with the electricity schema", async () => {
+  provider.mockResolvedValueOnce(Response.json({ job_id: "sample-job" }));
+  const res = await billForm("electricity");
+  expect(res.status).toBe(202);
+  expect(provider).toHaveBeenCalledTimes(1);
+  expect(sarvamSchema().properties.units.description).toBe("Billed electricity in kWh");
+});
+
+it("accepts utility=gas and calls Sarvam with the gas schema", async () => {
+  provider.mockResolvedValueOnce(Response.json({ job_id: "sample-job" }));
+  const res = await billForm("gas");
+  expect(res.status).toBe(202);
+  expect(provider).toHaveBeenCalledTimes(1);
+  const schema = sarvamSchema();
+  expect(schema.properties.units.description).toBe("Billed piped gas in SCM");
+  expect(schema.properties.energy.description).toBe("Gas charge alone");
+});
+
+it.each(["water", "GAS", ""])("rejects utility %s with 400 and does not call Sarvam", async (utility) => {
+  const res = await billForm(utility);
+  expect(res.status).toBe(400);
+  expect((await res.json()).code).toBe("invalid_input");
+  expect(provider).not.toHaveBeenCalled();
+});
+
+it("rejects duplicate utility fields with 400 and does not call Sarvam", async () => {
+  const form = new FormData();
+  form.set("file", new Blob(["%PDF-1.7 sample"], { type: "image/png" }), "sample-secret.png");
+  form.append("utility", "electricity");
+  form.append("utility", "gas");
+  const res = await POST(new Request("http://local/api/bills", { method: "POST", body: form }));
+  expect(res.status).toBe(400);
+  expect((await res.json()).code).toBe("invalid_input");
+  expect(provider).not.toHaveBeenCalled();
+});
+
+it("rejects a missing file with 400 and does not call Sarvam", async () => {
+  const res = await POST(new Request("http://local/api/bills", { method: "POST", body: new FormData() }));
+  expect(res.status).toBe(400);
+  expect((await res.json()).code).toBe("invalid_input");
+  expect(provider).not.toHaveBeenCalled();
+});
+
+it("rejects more than one file with 400 and does not call Sarvam", async () => {
+  const form = new FormData();
+  form.set("file", new Blob(["one"], { type: "image/png" }), "one.png");
+  form.append("file", new Blob(["two"], { type: "image/png" }), "two.png");
+  const res = await POST(new Request("http://local/api/bills", { method: "POST", body: form }));
+  expect(res.status).toBe(400);
+  expect((await res.json()).code).toBe("invalid_input");
+  expect(provider).not.toHaveBeenCalled();
+});
