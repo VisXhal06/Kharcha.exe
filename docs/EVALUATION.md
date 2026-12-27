@@ -17,6 +17,7 @@ These are clean images made from our own sample files, so they say nothing about
 |---|---|---|---|
 | 26 Dec 2026 | 91ede82 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
 | 26 Dec 2026, late | gas bills added | 130 / 130 | Browser tests: 19 / 19, Sarvam mocked. |
+| 27 Dec 2026 | 45dcf3d | 155 / 155 | Voice questions: unit and API tests use mocks. Browser tests: 21 / 21, also mocked. One live Saaras + Prism smoke only, not the full app route. |
 
 ## 3. Explanation and speech
 | Language | Cases | Numbers all correct | Template used | Checked by a speaker |
@@ -32,6 +33,8 @@ Speech: one live clip per language returned playable WAV data in 9 to 14 seconds
 Piped gas, 26 Dec, made-up bills, one live call per case: a rising bill used the model's wording in 3 of 3 languages, a falling bill used the fixed template in 3 of 3. No reply mentioned electricity or kWh. Speech for the three rising cases returned WAV data in 3.3, 5.3 and 7.5 seconds, with requests overlapping. No speaker has checked the wording.
 
 Live site, 26 Dec, made-up bills, one call each, sent at the same time: Gujarati electricity and Hindi gas explanations used the model's wording in 2.1 and 2.7 seconds, with correct numbers. Speech took 7.0 and 5.9 seconds. The newer synthetic bill uploaded and was read in 10 seconds, 12 of 12 fields correct. Another browser session could not open that bill (404).
+
+Voice question smoke, 27 Dec, commit 45dcf3d: one synthetic Gujarati clip (`content/first-call-gujarati.wav`, made by TTS, not a person) sent to Saaras v4; HTTP 200 in 3.1 seconds, 84 characters and language gu-IN. Prism then returned HTTP 200 in 0.4 seconds and chose `biggest_cause`. The transcript was not printed or stored. A full live `/api/ask` request through the app (audio, intent, explanation, speech token) has not been run; the 155 unit/API and 21 browser tests use mocks.
 
 ## 4. People
 Get consent first. No names.

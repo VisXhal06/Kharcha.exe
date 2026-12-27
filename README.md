@@ -6,7 +6,7 @@ Live: https://kharcha-exe.vercel.app (electricity bills by sample, upload or typ
 
 Kharcha.exe compares two electricity bills and explains what changed, by voice and text, in Gujarati, Hindi and English. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. It is also live, with daily call limits. Piped gas (PNG) bills work by typed entry only. Reading real bills has not been tested.
+> **Status, 26 Dec 2026: in development.** The full flow runs locally on synthetic sample bills. It is also live, with daily call limits. Piped gas (PNG) bills work by typed entry only. Reading real bills has not been tested. Voice questions are built on branch `feat/voice-question`, not yet live.
 
 ## How it works
 1. Add two bills from the same connection, as PDF or photo, or type the numbers.
@@ -14,6 +14,7 @@ Kharcha.exe compares two electricity bills and explains what changed, by voice a
 3. See the change split into a longer billing period, higher daily use, a different average cost per unit, and other charges.
 4. Pick an appliance to estimate what fewer hours a day could save.
 5. Read or listen to the answer.
+6. Ask about the bill by voice, or tap one of four questions, and hear a short answer.
 
 AI reads the bill and words the explanation. Plain code does every calculation.
 
@@ -23,7 +24,7 @@ AI reads the bill and words the explanation. Plain code does every calculation.
 | Document AI Extract | Read the bill |
 | Sarvam 105B | Explain the calculated result |
 | Bulbul | Speak the answer |
-| Saaras and Prism | Voice questions (planned, not built) |
+| Saaras and Prism | Voice questions (built on branch, not yet live) |
 
 ## Run it
 1. Install the packages: `npm ci`
