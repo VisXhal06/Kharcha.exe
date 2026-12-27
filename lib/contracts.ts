@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-export type Language = "gu-IN" | "hi-IN" | "en-IN";
+export type Language =
+  | "bn-IN" | "en-IN" | "gu-IN" | "hi-IN" | "kn-IN" | "ml-IN" | "mr-IN"
+  | "od-IN" | "pa-IN" | "ta-IN" | "te-IN";
 export type Utility = "electricity" | "gas"; // gas means piped gas (PNG)
 
 export type BillFields = {
@@ -85,7 +87,10 @@ const money = z.int();
 const charge = money.nullable();
 const fraction = z.number().min(0).max(1);
 
-export const languageSchema = z.enum(["gu-IN", "hi-IN", "en-IN"]);
+export const languageSchema = z.enum([
+  "bn-IN", "en-IN", "gu-IN", "hi-IN", "kn-IN", "ml-IN", "mr-IN",
+  "od-IN", "pa-IN", "ta-IN", "te-IN",
+]);
 export const billFieldsSchema = z.object({
   periodStart: z.iso.date().nullable(), periodEnd: z.iso.date().nullable(),
   billingDays: z.int().nonnegative().nullable(), units: z.number().nonnegative().nullable(),

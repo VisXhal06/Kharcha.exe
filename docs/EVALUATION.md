@@ -18,13 +18,24 @@ These are clean images made from our own sample files, so they say nothing about
 | 26 Dec 2026 | 91ede82 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
 | 26 Dec 2026, late | gas bills added | 130 / 130 | Browser tests: 19 / 19, Sarvam mocked. |
 | 27 Dec 2026 | 45dcf3d | 155 / 155 | Voice questions: unit and API tests use mocks. Browser tests: 21 / 21, also mocked. Live `/api/ask` and `/api/speech` on synthetic sample data (see below); not a real bill or phone. |
+| 27 Dec 2026 | 11 languages + gas upload | 227 / 227 | All unit and API tests across 10 files, Sarvam mocked. Includes 11-language explanation, gas upload utility validation, speech personas for all 11 languages, and i18n draft generator mocked tests. Lint: 0 errors. Typecheck: 0 errors. Build: success. |
 
 ## 3. Explanation and speech
-| Language | Cases | Numbers all correct | Template used | Checked by a speaker |
+| Language | Script | Dictionary status | TTS persona | Checked by a speaker |
 |---|---|---|---|---|
-| Gujarati | 4 | 4 / 4 | 0 / 4 | No |
-| Hindi | 4 | 4 / 4 | 0 / 4 | No |
-| English | 4 | 4 / 4 | 0 / 4 | No |
+| Bengali | Bengali | Drafted (Sarvam Translate) | roopa_bn_conversational | No |
+| English | Latin | Hand-authored | shubh_enhi_ads | N/A |
+| Gujarati | Gujarati | Hand-authored | pooja_gu_customer | No |
+| Hindi | Devanagari | Hand-authored | aarti_hi_customer | No |
+| Kannada | Kannada | Drafted (Sarvam Translate) | sahana_kn_customer | No |
+| Malayalam | Malayalam | Drafted (Sarvam Translate) | sreejith_ml_customer | No |
+| Marathi | Devanagari | Drafted (Sarvam Translate) | ishita_mr_conversational | No |
+| Odia | Odia | Drafted (Sarvam Translate) | ipsita_or_customer | No |
+| Punjabi | Gurmukhi | Drafted (Sarvam Translate) | anand_pa_customer | No |
+| Tamil | Tamil | Drafted (Sarvam Translate) | arun_ta_customer | No |
+| Telugu | Telugu | Drafted (Sarvam Translate) | bindu_te_customer | No |
+
+All 11 languages: unit/API tests pass with mocked Sarvam. Explanation grounding and script validation tested for all 11 languages. No fluent speaker has checked any non-English wording yet.
 
 Live calls at commit 91ede82, one pair of synthetic bills, half with a savings estimate. Replies took about 1 second. "Numbers all correct" means every number matched a calculated value for that bill pair.
 
@@ -52,3 +63,10 @@ Get consent first. No names.
 
 ### Payment wording regression, 27 Dec
 The local backend now falls back to the calculated template for tested payment instructions in Hindi, Gujarati and English, even when the amounts and day count match the sample bills. These examples are synthetic. Lint and typecheck exited 0, all 158 unit/API tests passed across 9 files, and the production build exited 0. Browser and live-provider checks were skipped for this wording-only change. Real speech and bill extraction remain unverified.
+
+### Real electricity page, automated extraction check, 27 Dec
+One electricity page from a real PDF was rendered as a PNG and sent in basic mode. The normalized response contained 9 of 12 fields. Period start, period end and billing days were absent or unreadable. Of the nine returned values, only the fixed-charge value also appeared in independent local OCR. A value appearing somewhere on a page does not validate its field assignment. No fields were human-confirmed and accuracy is unscored. This run did not test direct PDF upload, a phone photo, a second bill or gas extraction.
+
+Single-page PDF retry: basic-mode extraction completed on the original electricity page extracted into its own PDF. As with the rendered PNG, 9 of 12 fields normalized successfully. Period start, period end and billing days were missing or unreadable in both formats. Field values were not human-confirmed. The temporary PDF was removed after the run.
+
+Local follow-up on the same electricity page: no searchable PDF text layer. OCR recognized a bill date, last date of payment, meter-reading labels and a seasonal-days label. It did not establish a previous/current reading-date pair, an explicit billing-period range or a confirmed billing-day count. The three fields remain unconfirmed. No further Sarvam call was made.

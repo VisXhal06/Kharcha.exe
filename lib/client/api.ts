@@ -11,6 +11,7 @@ import {
   type ExplainRequest,
   type ExplainResponse,
   type Language,
+  type Utility,
 } from "../contracts";
 import { RequestError, toRequestError, type ApiErrorCode } from "./errors";
 
@@ -52,9 +53,11 @@ async function errorFromResponse(response: Response): Promise<RequestError> {
   return new RequestError(error.code, error.retryable, error.message);
 }
 
-export async function uploadBill(file: File, signal?: AbortSignal): Promise<{ token: string; pollAfterMs: number }> {
+export async function uploadBill(file: File, utility: Utility = "electricity",
+  signal?: AbortSignal): Promise<{ token: string; pollAfterMs: number }> {
   const form = new FormData();
   form.set("file", file);
+  form.set("utility", utility);
   let response: Response;
   try {
     response = await fetch("/api/bills", { method: "POST", body: form, signal });
