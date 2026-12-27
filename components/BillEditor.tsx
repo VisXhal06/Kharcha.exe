@@ -72,8 +72,8 @@ export function BillEditor({
 }) {
   return (
     <fieldset className="card p-4 sm:p-5">
-      <legend className="px-1 text-lg font-bold">{title}</legend>
-      <div className="mt-1 grid gap-3 sm:grid-cols-2">
+      <legend className="px-1.5 display-title text-[1.38rem] font-bold leading-none">{title}</legend>
+      <div className="mt-1.5 grid gap-x-3 gap-y-3.5 sm:grid-cols-2">
         {DRAFT_KEYS.map((key) => {
           const field = DRAFT_TO_FIELD[key];
           const inputId = `${kind}-${key}`;
@@ -109,7 +109,7 @@ export function BillEditor({
               <label htmlFor={inputId} className="field-label">
                 <span>{t(FIELD_LABEL_KEYS[key])}</span>
                 {!required ? (
-                  <span className="ml-1 text-xs font-normal text-[#57534e]">({t("hintTotal")})</span>
+                  <span className="ml-1.5 text-xs font-normal text-[color:var(--muted)]">({t("hintTotal")})</span>
                 ) : null}
               </label>
               <input
@@ -135,7 +135,7 @@ export function BillEditor({
                 placeholder={money ? "0.00" : undefined}
               />
               {hint ? (
-                <p id={hintId} className="mt-1 text-[0.7rem] leading-snug text-[#57534e]">
+                <p id={hintId} className="mt-1 text-[0.7rem] leading-snug text-[color:var(--muted)]">
                   {hint}
                 </p>
               ) : (
@@ -153,7 +153,7 @@ export function BillEditor({
                 </p>
               ) : null}
               {errorText ? (
-                <p id={errorId} className="mt-1 text-xs font-semibold text-red-700">
+                <p id={errorId} className="mt-1 text-xs font-semibold text-[color:var(--danger-strong)]">
                   {errorText}
                 </p>
               ) : null}

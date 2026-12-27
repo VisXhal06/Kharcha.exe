@@ -2,8 +2,8 @@ import type { Language } from "../contracts";
 import type { MessageKey } from "./index";
 
 // Wording that replaces the electricity text when comparing piped gas bills.
-// Gujarati and Hindi must be reviewed by a speaker before release.
-export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
+// All non-English wording, including these overrides, needs review by a speaker before release.
+export const gas: Partial<Record<Language, Partial<Record<MessageKey, string>>>> = {
   "en-IN": {
     tagline: "Why did your gas bill change?",
     privacyNote: "Your numbers stay in your browser until you tap Explain. Then our server checks the result and Sarvam writes and reads out the explanation. We do not store them.",
@@ -16,6 +16,8 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeAverageRateDesc: "The average cost per SCM of gas changed. These numbers alone do not show why.",
     ratesLine: "Average cost per SCM: {oldRate} to {newRate}",
     explainSubtitle: "Get a short spoken explanation of the result.",
+    uploadTitle: "Add two gas bills from the same connection",
+    uploadSubtitle: "Add the older gas bill first, then the newer bill. You can check and edit every number next.",
   },
   "gu-IN": {
     tagline: "તમારું ગેસનું બિલ કેમ બદલાયું?",
@@ -29,6 +31,8 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeAverageRateDesc: "SCM દીઠ ગેસનો સરેરાશ ખર્ચ બદલાયો. ફક્ત આ નંબરોથી તેનું કારણ ખબર પડતી નથી.",
     ratesLine: "SCM દીઠ સરેરાશ ખર્ચ: {oldRate} થી {newRate}",
     explainSubtitle: "પરિણામની ટૂંકી સમજૂતી સાંભળો.",
+    uploadTitle: "એક જ કનેક્શનનાં બે ગેસ બિલ ઉમેરો",
+    uploadSubtitle: "પહેલાં જૂનું ગેસ બિલ, પછી નવું બિલ ઉમેરો. આગળ તમે દરેક નંબર ચકાસી અને બદલી શકશો.",
   },
   "hi-IN": {
     tagline: "आपका गैस का बिल क्यों बदल गया?",
@@ -42,5 +46,7 @@ export const gas: Record<Language, Partial<Record<MessageKey, string>>> = {
     causeAverageRateDesc: "प्रति SCM गैस की औसत लागत बदली। सिर्फ़ इन नंबरों से इसकी वजह पता नहीं चलती।",
     ratesLine: "प्रति SCM औसत लागत: {oldRate} से {newRate}",
     explainSubtitle: "नतीजे की छोटी समझाइश सुनें।",
+    uploadTitle: "एक ही कनेक्शन के दो गैस बिल जोड़ें",
+    uploadSubtitle: "पहले पुराना गैस बिल, फिर नया बिल जोड़ें। आगे आप हर नंबर जाँच और बदल सकते हैं।",
   },
 };

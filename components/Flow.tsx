@@ -35,6 +35,7 @@ function CurrentStep({
   onTrySample,
   onAddBills,
   onGasBills,
+  onGasUpload,
   onUploadContinue,
   onTypeInstead,
   onCompare,
@@ -54,6 +55,7 @@ function CurrentStep({
   onTrySample: () => void;
   onAddBills: () => void;
   onGasBills: () => void;
+  onGasUpload: () => void;
   onUploadContinue: (oldBill: ReadyBill, newBill: ReadyBill) => void;
   onTypeInstead: (oldBill: ReadyBill | null, newBill: ReadyBill | null) => void;
   onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>) => void;
@@ -61,10 +63,10 @@ function CurrentStep({
   onStartOver: () => void;
 }) {
   if (step === "home") {
-    return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} />;
+    return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} onGasUpload={onGasUpload} />;
   }
   if (step === "upload") {
-    return <UploadStep t={t} onContinue={onUploadContinue} onTypeInstead={onTypeInstead} onTrySample={onTrySample} />;
+    return <UploadStep t={t} utility={utility} onContinue={onUploadContinue} onTypeInstead={onTypeInstead} onTrySample={onTrySample} />;
   }
   if (step === "confirm") {
     return (
@@ -94,7 +96,7 @@ function CurrentStep({
       />
     );
   }
-  return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} />;
+  return <HomeStep t={t} onTrySample={onTrySample} onAddBills={onAddBills} onGasBills={onGasBills} onGasUpload={onGasUpload} />;
 }
 
 export function Flow() {
@@ -138,6 +140,7 @@ export function Flow() {
   };
 
   const handleTrySample = useCallback(() => {
+    setUtility("electricity");
     setIsSample(true);
     setOldBill(SAMPLE_OLD);
     setNewBill(SAMPLE_NEW);
@@ -148,6 +151,7 @@ export function Flow() {
   }, []);
 
   const handleAddBills = useCallback(() => {
+    setUtility("electricity");
     setIsSample(false);
     setOldBill(null);
     setNewBill(null);
@@ -166,6 +170,17 @@ export function Flow() {
     setNewEvidence({});
     setResult(null);
     setStep("confirm");
+  }, []);
+
+  const handleGasUpload = useCallback(() => {
+    setUtility("gas");
+    setIsSample(false);
+    setOldBill(null);
+    setNewBill(null);
+    setOldEvidence({});
+    setNewEvidence({});
+    setResult(null);
+    setStep("upload");
   }, []);
 
   const handleUploadContinue = useCallback((oldData: ReadyBill, newData: ReadyBill) => {
@@ -212,7 +227,7 @@ export function Flow() {
   }, []);
 
   const handleBack = () => {
-    if (step === "upload") setStep("home");
+    if (step === "upload") handleStartOver();
     else if (step === "confirm" && utility === "gas") handleStartOver();
     else if (step === "confirm") setStep(isSample ? "home" : "upload");
     else if (step === "result") setStep("confirm");
@@ -227,35 +242,35 @@ export function Flow() {
   const showBack = step !== "home";
 
   return (
-    <div className="app-shell">
-      <header className="mb-3 flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="text-[0.7rem] font-bold uppercase tracking-[0.18em] text-[#b45309]">{t("appName")}</p>
-          <p className="text-sm font-semibold leading-snug">{t("tagline")}</p>
+    <div className="app-shell pt-4 sm:pt-6">
+      <header className="masthead">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="brand-mark">
+              <span className="brand-dot" aria-hidden="true" />
+              {t("appName")}
+            </p>
+            <p className="mt-1.5 text-sm font-semibold leading-snug text-[color:var(--ink)]">{t("tagline")}</p>
+          </div>
+          <Button variant="ghost" small onClick={openLanguagePicker} className="shrink-0">
+            {t("changeLanguage")}
+          </Button>
         </div>
-        <Button variant="ghost" small onClick={openLanguagePicker} className="shrink-0">
-          {t("changeLanguage")}
-        </Button>
       </header>
 
-      <nav aria-label={t("stepAria")} className="mb-4">
+      <nav aria-label={t("stepAria")} className="step-rail">
         <ol className="grid grid-cols-4 gap-1.5">
           {STEP_ORDER.map((item, index) => {
             const active = item === step;
             const done = index < orderIndex;
             return (
               <li key={item} className="min-w-0" aria-current={active ? "step" : undefined}>
-                <div
-                  aria-hidden="true"
-                  className={`h-1.5 rounded-full ${active || done ? "bg-[#0f766e]" : "bg-[#e2d6c0]"}`}
-                />
-                <p
-                  className={`mt-1 truncate text-center text-[0.68rem] leading-tight ${
-                    active ? "font-bold text-[#1c1917]" : done ? "font-semibold text-[#0f766e]" : "text-[#78716c]"
-                  }`}
-                >
-                  {t(STEP_LABEL_KEYS[item as Exclude<Step, "language">])}
-                </p>
+                <div className={`step-chip ${active ? "step-chip-active" : done ? "step-chip-done" : ""}`}>
+                  <span className="step-index" aria-hidden="true">
+                    {done ? "✓" : index + 1}
+                  </span>
+                  <span className="truncate">{t(STEP_LABEL_KEYS[item as Exclude<Step, "language">])}</span>
+                </div>
               </li>
             );
           })}
@@ -264,7 +279,7 @@ export function Flow() {
       </nav>
 
       {showBack ? (
-        <div className="mb-3">
+        <div className="mb-2.5">
           <Button variant="ghost" small onClick={handleBack} className="-ml-2">
             <span aria-hidden="true">←</span> {t("back")}
           </Button>
@@ -286,6 +301,7 @@ export function Flow() {
           onTrySample={handleTrySample}
           onAddBills={handleAddBills}
           onGasBills={handleGasBills}
+          onGasUpload={handleGasUpload}
           onUploadContinue={handleUploadContinue}
           onTypeInstead={handleTypeInstead}
           onCompare={handleCompare}
@@ -294,9 +310,11 @@ export function Flow() {
         />
       </main>
 
-      <footer className="mt-8 space-y-1.5 border-t border-[#e2d6c0] pt-4 text-xs leading-relaxed text-[#57534e]">
+      <footer className="footer-note">
         <p>{t("footerNote")}</p>
-        {language !== "en-IN" ? <p className="font-medium">{t("translationReview")}</p> : null}
+        {language !== "en-IN" ? (
+          <p className="font-semibold text-[color:var(--ink)]">{t("translationReview")}</p>
+        ) : null}
       </footer>
     </div>
   );

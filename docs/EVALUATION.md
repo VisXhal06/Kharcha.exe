@@ -52,3 +52,10 @@ Get consent first. No names.
 
 ### Payment wording regression, 27 Dec
 The local backend now falls back to the calculated template for tested payment instructions in Hindi, Gujarati and English, even when the amounts and day count match the sample bills. These examples are synthetic. Lint and typecheck exited 0, all 158 unit/API tests passed across 9 files, and the production build exited 0. Browser and live-provider checks were skipped for this wording-only change. Real speech and bill extraction remain unverified.
+
+### Real electricity page, automated extraction check, 27 Dec
+One electricity page from a real PDF was rendered as a PNG and sent in basic mode. The normalized response contained 9 of 12 fields. Period start, period end and billing days were absent or unreadable. Of the nine returned values, only the fixed-charge value also appeared in independent local OCR. A value appearing somewhere on a page does not validate its field assignment. No fields were human-confirmed and accuracy is unscored. This run did not test direct PDF upload, a phone photo, a second bill or gas extraction.
+
+Single-page PDF retry: basic-mode extraction completed on the original electricity page extracted into its own PDF. As with the rendered PNG, 9 of 12 fields normalized successfully. Period start, period end and billing days were missing or unreadable in both formats. Field values were not human-confirmed. The temporary PDF was removed after the run.
+
+Local follow-up on the same electricity page: no searchable PDF text layer. OCR recognized a bill date, last date of payment, meter-reading labels and a seasonal-days label. It did not establish a previous/current reading-date pair, an explicit billing-period range or a confirmed billing-day count. The three fields remain unconfirmed. No further Sarvam call was made.

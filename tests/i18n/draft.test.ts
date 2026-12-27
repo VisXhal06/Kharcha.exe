@@ -118,7 +118,7 @@ it("respects maxAttempts, exhausting retries on repeated 429", async () => {
 });
 
 it("dedupes duplicate texts in a single batch", async () => {
-  const translateText = vi.fn().mockImplementation((input) =>
+  const translateText = vi.fn().mockImplementation((input: string) =>
     input.split("@@KHSEP@@").map(part => "translated:" + part).join("@@KHSEP@@"));
   const result = await translateAll(["alpha", "alpha", "beta"], "bn-IN", translateText);
   expect(result.translations.size).toBe(2);
@@ -145,7 +145,7 @@ it.each([
   [["hello", "world"], 20, [["hello"], ["world"]]],
   [["hello", "world"], 100, [["hello", "world"]]],
 ] as const)("batches(%s, %s) → %s", (texts, maxLength, expected) => {
-  expect(batches(texts, maxLength)).toEqual(expected);
+  expect(batches([...texts], maxLength)).toEqual(expected);
 });
 
 it("counts the separator between batched items", () => {

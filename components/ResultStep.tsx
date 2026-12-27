@@ -29,9 +29,9 @@ const CAUSE_DESC_KEYS: Record<ChangeKind, MessageKey> = {
 };
 
 function amountColor(paise: number): string {
-  if (paise > 0) return "text-[#b91c1c]";
-  if (paise < 0) return "text-[#047857]";
-  return "text-[#57534e]";
+  if (paise > 0) return "amount-rise";
+  if (paise < 0) return "amount-fall";
+  return "amount-flat";
 }
 
 export function ResultStep({
@@ -65,64 +65,80 @@ export function ResultStep({
       : result.changePaise < 0
         ? t("totalChangeFall", { amount: formatPaise(Math.abs(result.changePaise)) })
         : t("totalChangeSame");
+  const directionClass =
+    result.changePaise > 0 ? "result-rise" : result.changePaise < 0 ? "result-fall" : "result-flat";
 
   return (
-    <div className="space-y-4">
-      <header>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="display-title text-3xl font-bold leading-tight sm:text-4xl">{t("resultTitle")}</h1>
+    <div className="space-y-4 sm:space-y-5">
+      <header className="pt-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="display-title page-title max-w-[15ch]">{t("resultTitle")}</h1>
           {isSample ? <SampleBadge label={t("sampleResultBanner")} /> : null}
         </div>
-        <p className="mt-2 text-base text-[#57534e]">{t("resultSubtitle")}</p>
+        <p className="mt-3.5 max-w-[46ch] text-base leading-relaxed text-[color:var(--muted)]">
+          {t("resultSubtitle")}
+        </p>
       </header>
 
-      <Card>
-        <p className="text-sm font-semibold text-[#57534e]">{t("totalChangeLabel")}</p>
-        <p
-          className={`display-title num mt-1 text-4xl font-bold sm:text-5xl ${amountColor(result.changePaise)}`}
-          data-testid="total-change"
-        >
-          {formatSignedPaise(result.changePaise)}
-        </p>
-        <p className="mt-1 text-base font-semibold">{headline}</p>
-        <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-lg border border-[#e2d6c0] bg-[#fffdf7] p-3">
-            <p className="text-xs text-[#57534e]">{t("oldCurrent")}</p>
-            <p className="num mt-1 text-lg font-bold">{formatPaise(result.oldCurrentPaise)}</p>
+      <Card className={`result-statement p-0 ${directionClass}`}>
+        <div className="px-4 pb-4 pt-5 sm:px-5 sm:pb-5 sm:pt-6">
+          <p className="text-sm font-semibold leading-snug text-[color:var(--muted)]">{t("totalChangeLabel")}</p>
+          <p className={`total-figure mt-1.5 ${amountColor(result.changePaise)}`} data-testid="total-change">
+            {formatSignedPaise(result.changePaise)}
+          </p>
+          <p className="mt-2 text-base font-semibold leading-snug">{headline}</p>
+
+          <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
+            <div className="old-new-tile">
+              <p className="text-[0.72rem] leading-snug text-[color:var(--muted)]">{t("oldCurrent")}</p>
+              <p className="num mt-1.5 text-base font-bold leading-tight sm:text-lg">
+                {formatPaise(result.oldCurrentPaise)}
+              </p>
+            </div>
+            <span className="font-display text-base text-[color:var(--muted-2)]" aria-hidden="true">
+              →
+            </span>
+            <div className="old-new-tile">
+              <p className="text-[0.72rem] leading-snug text-[color:var(--muted)]">{t("newCurrent")}</p>
+              <p className="num mt-1.5 text-base font-bold leading-tight sm:text-lg">
+                {formatPaise(result.newCurrentPaise)}
+              </p>
+            </div>
           </div>
-          <div className="rounded-lg border border-[#e2d6c0] bg-[#fffdf7] p-3">
-            <p className="text-xs text-[#57534e]">{t("newCurrent")}</p>
-            <p className="num mt-1 text-lg font-bold">{formatPaise(result.newCurrentPaise)}</p>
-          </div>
+          <p className="num mt-3.5 text-xs leading-relaxed text-[color:var(--muted)]">
+            {t("ratesLine", {
+              oldRate: formatRate(result.oldRatePaisePerUnit),
+              newRate: formatRate(result.newRatePaisePerUnit),
+            })}
+          </p>
         </div>
-        <p className="num mt-3 text-xs text-[#57534e]">
-          {t("ratesLine", {
-            oldRate: formatRate(result.oldRatePaisePerUnit),
-            newRate: formatRate(result.newRatePaisePerUnit),
-          })}
-        </p>
       </Card>
 
       <Card>
-        <h2 className="display-title text-2xl font-bold">{t("causesTitle")}</h2>
-        <p className="mt-1 text-sm text-[#57534e]">{t("causesSubtitle")}</p>
+        <h2 className="display-title text-[1.65rem] font-bold leading-tight">{t("causesTitle")}</h2>
+        <p className="mt-1.5 text-sm leading-relaxed text-[color:var(--muted)]">{t("causesSubtitle")}</p>
         {parts.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-[#e2d6c0] bg-[#fffdf7] p-3 text-sm font-semibold">
+          <p className="mt-4 border-t border-dashed border-[color:var(--line-strong)] pt-3 text-sm font-semibold">
             {t("causeNoChange")}
           </p>
         ) : (
-          <ol className="mt-4 space-y-3" data-testid="causes">
-            {parts.map((part) => (
+          <ol className="mt-3" data-testid="causes">
+            {parts.map((part, index) => (
               <li
                 key={part.kind}
-                className="flex items-start justify-between gap-3 rounded-xl border border-[#e2d6c0] bg-[#fffdf7] p-3"
+                className={`cause-row ${index === 0 ? "cause-row-first" : ""}`}
                 data-kind={part.kind}
               >
-                <div className="min-w-0">
-                  <p className="font-bold">{t(CAUSE_LABEL_KEYS[part.kind])}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-[#57534e]">{t(CAUSE_DESC_KEYS[part.kind])}</p>
+                <span className="cause-rank num" aria-hidden="true">
+                  {index + 1}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold leading-snug">{t(CAUSE_LABEL_KEYS[part.kind])}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-[color:var(--muted)]">
+                    {t(CAUSE_DESC_KEYS[part.kind])}
+                  </p>
                 </div>
-                <p className={`num shrink-0 text-base font-bold ${amountColor(part.amountPaise)}`}>
+                <p className={`num shrink-0 text-right text-base font-bold ${amountColor(part.amountPaise)}`}>
                   {formatSignedPaise(part.amountPaise)}
                 </p>
               </li>
@@ -132,19 +148,23 @@ export function ResultStep({
       </Card>
 
       <Card>
-        <h2 className="text-lg font-bold">{t("separateTitle")}</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-lg border border-[#e2d6c0] bg-[#fffdf7] p-3">
-            <p className="text-xs text-[#57534e]">{t("arrearsLabel")}</p>
-            <p className="num mt-1 text-lg font-bold">{formatPaise(result.separate.arrearsPaise)}</p>
+        <h2 className="display-title text-[1.55rem] font-bold leading-tight">{t("separateTitle")}</h2>
+        <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+          <div className="memo-tile">
+            <p className="text-xs leading-snug text-[color:var(--muted)]">{t("arrearsLabel")}</p>
+            <p className="num mt-2 text-base font-bold leading-tight sm:text-lg">
+              {formatPaise(result.separate.arrearsPaise)}
+            </p>
           </div>
-          <div className="rounded-lg border border-[#e2d6c0] bg-[#fffdf7] p-3">
-            <p className="text-xs text-[#57534e]">{t("creditsLabel")}</p>
-            <p className="num mt-1 text-lg font-bold">{formatPaise(result.separate.creditsPaise)}</p>
+          <div className="memo-tile">
+            <p className="text-xs leading-snug text-[color:var(--muted)]">{t("creditsLabel")}</p>
+            <p className="num mt-2 text-base font-bold leading-tight sm:text-lg">
+              {formatPaise(result.separate.creditsPaise)}
+            </p>
           </div>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-[#57534e]">{t("separateNote")}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <p className="mt-3 text-xs leading-relaxed text-[color:var(--muted)]">{t("separateNote")}</p>
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-dashed border-[color:var(--line-strong)] pt-3.5">
           <Button variant="secondary" small onClick={onEdit}>
             {t("editNumbers")}
           </Button>

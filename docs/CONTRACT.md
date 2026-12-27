@@ -3,7 +3,9 @@
 Copy the types into lib/contracts.ts unchanged and add matching Zod schemas there. Both agents import from that file.
 
 ```ts
-export type Language = "gu-IN" | "hi-IN" | "en-IN";
+export type Language =
+  | "bn-IN" | "en-IN" | "gu-IN" | "hi-IN" | "kn-IN" | "ml-IN" | "mr-IN"
+  | "od-IN" | "pa-IN" | "ta-IN" | "te-IN";
 export type Utility = "electricity" | "gas"; // gas means piped gas (PNG)
 
 export type BillFields = {
@@ -96,7 +98,7 @@ export type ApiError = {
 | Route | Request | Success |
 |---|---|---|
 | GET /api/health | none | 200 { status: "ok" } |
-| POST /api/bills | multipart, field `file` | 202 { token, pollAfterMs } |
+| POST /api/bills | multipart, field `file`; optional field `utility` (`"electricity"` default, or `"gas"`) | 202 { token, pollAfterMs } |
 | GET /api/bills/[token] | none | 200 BillStatus |
 | POST /api/explain | ExplainRequest | 200 ExplainResponse |
 | POST /api/speech | { text, language, speechToken } | 200 audio bytes |
@@ -104,6 +106,7 @@ export type ApiError = {
 
 - Errors return ApiError with status 400, 404, 413, 415, 429 or 502.
 - The bill token is a signed, expiring wrapper around the Extract job ID.
+- /api/bills returns invalid_input for a missing file, more than one file, or a `utility` value other than `"electricity"` or `"gas"`. Gas extraction uses a gas schema and never mentions electricity or kWh.
 - /api/explain returns invalid_input if a gas request includes savings.
 - /api/explain recalculates on the server; it never trusts totals from the browser.
 - speechToken signs the exact text and language, so /api/speech cannot be used to read arbitrary text.

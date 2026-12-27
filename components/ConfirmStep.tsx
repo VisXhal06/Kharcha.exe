@@ -41,14 +41,26 @@ function BillSummary({
   ];
   return (
     <fieldset className="card p-4 sm:p-5">
-      <legend className="px-1 text-lg font-bold">{title}</legend>
-      <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-        {rows.map((row) => (
-          <div key={row.label} className={row.label === t("fieldTotal") ? "col-span-2" : "min-w-0"}>
-            <dt className="text-xs leading-snug text-[#57534e]">{row.label}</dt>
-            <dd className="num mt-0.5 break-words font-semibold">{row.value}</dd>
-          </div>
-        ))}
+      <legend className="px-1.5 display-title text-[1.38rem] font-bold leading-none">{title}</legend>
+      <dl className="mt-1.5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm">
+        {rows.map((row) => {
+          const isTotal = row.label === t("fieldTotal");
+          return (
+            <div
+              key={row.label}
+              className={
+                isTotal
+                  ? "col-span-2 mt-0.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-t border-dashed border-[color:var(--line-strong)] pt-2.5"
+                  : "min-w-0"
+              }
+            >
+              <dt className="text-xs leading-snug text-[color:var(--muted)]">{row.label}</dt>
+              <dd className={`num break-words font-semibold text-[color:var(--ink)] ${isTotal ? "text-base font-bold" : "mt-0.5"}`}>
+                {row.value}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </fieldset>
   );
@@ -125,13 +137,15 @@ export function ConfirmStep({
   }
 
   return (
-    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-      <header>
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="display-title text-3xl font-bold leading-tight sm:text-4xl">{t("confirmTitle")}</h1>
+    <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit} noValidate>
+      <header className="pt-1">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <h1 className="display-title page-title max-w-[15ch]">{t("confirmTitle")}</h1>
           {isSample ? <SampleBadge label={t("sampleBadge")} /> : null}
         </div>
-        <p className="mt-2 text-base text-[#57534e]">{t("confirmSubtitle")}</p>
+        <p className="mt-3.5 max-w-[48ch] text-base leading-relaxed text-[color:var(--muted)]">
+          {t("confirmSubtitle")}
+        </p>
       </header>
 
       {isSample ? <Alert tone="info">{t("sampleConfirmBanner")}</Alert> : null}
@@ -151,7 +165,7 @@ export function ConfirmStep({
 
       {!showFullForm ? (
         <>
-          <div className="card space-y-3 p-4 sm:p-5">
+          <div className="card confirm-bar space-y-2.5 p-4 sm:p-5">
             <Button type="submit" variant="primary" block className="!min-h-[3.25rem] text-base">
               {t("confirmButton")}
             </Button>
@@ -161,7 +175,7 @@ export function ConfirmStep({
           </div>
           <BillSummary title={t("oldBillCard")} bill={oldParsed.bill} t={t} />
           <BillSummary title={t("newBillCard")} bill={newParsed.bill} t={t} />
-          <p className="text-center text-xs text-[#57534e]">{t("privacyNote")}</p>
+          <p className="text-center text-xs leading-relaxed text-[color:var(--muted)]">{t("privacyNote")}</p>
         </>
       ) : (
         <>
@@ -204,7 +218,9 @@ export function ConfirmStep({
             <Button type="submit" variant="primary" block className="!min-h-[3.25rem] text-base">
               {t("confirmButton")}
             </Button>
-            <p className="mt-3 text-center text-xs text-[#57534e]">{t("privacyNote")}</p>
+            <p className="mt-3 text-center text-xs leading-relaxed text-[color:var(--muted)]">
+              {t("privacyNote")}
+            </p>
           </div>
         </>
       )}

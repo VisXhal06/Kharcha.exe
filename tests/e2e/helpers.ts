@@ -1,5 +1,5 @@
 import { expect, type Page, type Route } from "@playwright/test";
-import type { BillFields, Evidence } from "../../lib/contracts";
+import type { BillFields, Evidence, Language } from "../../lib/contracts";
 import { SAMPLE_NEW, SAMPLE_OLD } from "../../lib/client/sample";
 
 export const OLD_BILL: BillFields = { ...SAMPLE_OLD };
@@ -10,9 +10,30 @@ export const TINY_PNG = Buffer.from(
   "base64",
 );
 
-export async function chooseEnglish(page: Page) {
+// Sample data: synthetic bills, not real bills.
+export const ALL_LANGUAGES: { code: Language; label: string }[] = [
+  { code: "en-IN", label: "English" },
+  { code: "gu-IN", label: "Gujarati" },
+  { code: "hi-IN", label: "Hindi" },
+  { code: "bn-IN", label: "Bengali" },
+  { code: "kn-IN", label: "Kannada" },
+  { code: "ml-IN", label: "Malayalam" },
+  { code: "mr-IN", label: "Marathi" },
+  { code: "od-IN", label: "Odia" },
+  { code: "pa-IN", label: "Punjabi" },
+  { code: "ta-IN", label: "Tamil" },
+  { code: "te-IN", label: "Telugu" },
+];
+
+export async function chooseLanguage(page: Page, languageCode: Language) {
+  const item = ALL_LANGUAGES.find((l) => l.code === languageCode);
+  if (!item) throw new Error(`Unknown language: ${languageCode}`);
   await page.goto("/");
-  await page.getByRole("button", { name: /English/ }).click();
+  await page.getByRole("button", { name: new RegExp(item.label) }).click();
+}
+
+export async function chooseEnglish(page: Page) {
+  await chooseLanguage(page, "en-IN");
   await expect(page.getByRole("heading", { name: "See why your electricity bill changed" })).toBeVisible();
 }
 

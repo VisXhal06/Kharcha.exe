@@ -1,12 +1,12 @@
 # Kharcha.exe build plan
 
-## Status, 26 Dec 2026, evening
-- Built and joined on main: P0-1 to P0-6 (sample demo, upload, confirm, result, savings, text and speech in three languages).
+## Status, 27 Dec 2026
+- Built and joined on main: P0-1 to P0-6 (sample demo, upload, confirm, result, savings, text and speech in 11 languages), plus piped gas (PNG) by typed entry and upload.
 - Tested only with synthetic bills, on one computer. Results are in EVALUATION.md.
-- Not done: real bill test, review by Gujarati and Hindi speakers, test on a real phone, P1 features.
+- Not done: real bill test, review by speakers, test on a real phone.
 
 ### Change from the plan: we built before the real-bill gate
-- Section 7 said to wait for real bill results before building upload, bill APIs or UI. No real bills were available on 26 Dec, so on 26 Dec the UI and backend were built first, using synthetic bills.
+- Section 7 said to wait for real bill results before building upload, bill APIs or UI. No real bills were available on 26 Dec, so the UI and backend were built first, using synthetic bills.
 - Gained: most of the 27 Dec work and the savings action are finished early.
 - Risk: we still do not know if Extract reads real bills or phone photos. If it fails, typed entry leads and the upload screen must change.
 - The gate still applies before we claim that bill reading works.
@@ -20,11 +20,18 @@
 ### Piped gas bills, added 26 Dec at the owner's request
 - Why it fits: a piped gas (PNG) bill also has a period, a metered quantity and charges, so the same split works. LPG cylinders do not fit: there is no meter reading.
 - Step 1, built 26 Dec: typed entry for two gas bills, units in SCM, the same comparison code, screens in three languages. No upload, sample or savings tip for gas yet.
-- Field mapping: energy = gas charge, fuel = other charges based on use, duty = VAT or tax on gas, units = SCM. Fixed, other, arrears and credits are unchanged.
 - Step 2, built 26 Dec after the owner approved the contract change: `utility: "electricity" | "gas"` in ExplainRequest, so the text and speech say gas and SCM instead of electricity and kWh.
-- Step 3, only after a real gas bill passes the smoke test: read gas bills with Extract, using a gas schema.
+- Step 3 (this session): gas upload UI and backend — `POST /api/bills` accepts optional `utility` field, gas schema in Extract, gas labels/SCM/privacy copy in all 11 languages. No gas savings tip.
+- Step 4, only after a real gas bill passes the smoke test: read gas bills with Extract, using a gas schema.
 - No gas savings tip until we have a sourced way to estimate it. Never reuse the watts formula for gas.
-- Electricity stays first: the real electricity bill test comes before step 3.
+- Electricity stays first: the real electricity bill test comes before step 4.
+
+### 11 languages, added 27 Dec
+- All 11 Sarvam languages supported: bn-IN, en-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN.
+- English, Hindi and Gujarati dictionaries are hand-authored. Bengali, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu dictionaries are drafted with Sarvam Translate and need review by a speaker before release.
+- Gas wording is hand-authored for en/gu/hi and drafted for the other 8 languages. All non-English dictionaries are marked `needs-review-by-speaker`.
+- TTS uses `bulbul:v4-flash` with one persona per language. Odia uses speaker ID `ipsita_or_customer` with `language_code: od-IN`.
+- Sarvam Translate is dev-time only (`sarvam-translate:v1`, `mode: "formal"`), used by `scripts/i18n/draft.ts` to generate the 8 dictionaries, gas overrides and server copy.
 
 ### Voice questions, 27 Dec 2026
 - P1 ask-by-voice built on branch `feat/voice-question` at 45dcf3d: POST /api/ask sends audio to Saaras v4, lets Prism pick one of four intents, then reuses the explanation and speech token. Four tap buttons do the same job if voice fails. Gas has no savings tip.

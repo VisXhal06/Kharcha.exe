@@ -9,80 +9,113 @@ export function HomeStep({
   onTrySample,
   onAddBills,
   onGasBills,
+  onGasUpload,
 }: {
   t: TFunction;
   onTrySample: () => void;
   onAddBills: () => void;
   onGasBills: () => void;
+  onGasUpload: () => void;
 }) {
   return (
-    <div className="space-y-5">
-      <header>
-        <h1 className="display-title text-3xl font-bold leading-tight sm:text-4xl">{t("homeTitle")}</h1>
-        <p className="mt-2 text-base text-[#57534e]">{t("homeSubtitle")}</p>
+    <div className="space-y-5 sm:space-y-6">
+      <header className="pt-1">
+        <h1 className="display-title hero-title max-w-[15ch]">{t("homeTitle")}</h1>
+        <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[color:var(--muted)]">{t("homeSubtitle")}</p>
       </header>
 
       <section className="card overflow-hidden" aria-labelledby="sample-heading">
-        <div className="border-b border-[#e2d6c0] bg-[#fff8e8] px-4 py-3 sm:px-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 id="sample-heading" className="text-lg font-bold">
-              {t("trySample")}
-            </h2>
+        <div className="sample-sheet-head">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="index-tab" aria-hidden="true">
+                01
+              </span>
+              <h2 id="sample-heading" className="display-title text-[1.55rem] font-bold leading-none">
+                {t("trySample")}
+              </h2>
+            </div>
             <span className="badge badge-sample">{t("sampleBadge")}</span>
           </div>
-          <p className="mt-1 text-sm text-[#57534e]">{t("trySampleNote")}</p>
+          <p className="mt-2 text-sm leading-relaxed text-[color:var(--muted)]">{t("trySampleNote")}</p>
         </div>
         <div className="p-4 sm:p-5">
-          <div className="grid grid-cols-2 gap-3">
-            <figure className="min-w-0">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
+            <figure className="sample-figure min-w-0">
               <Image
                 src="/samples/sample-bill-old.svg"
                 alt={t("samplePreviewAltOld")}
-                className="h-auto w-full rounded-lg border border-[#e2d6c0] bg-white"
+                className="sample-paper"
                 width={420}
                 height={560}
                 unoptimized
               />
-              <figcaption className="mt-1.5 text-xs font-medium text-[#57534e]">{t("samplePreviewOld")}</figcaption>
+              <figcaption className="mt-2 flex items-start gap-1.5 text-[0.72rem] font-semibold leading-snug text-[color:var(--muted)]">
+                <span className="mt-[0.34rem] block h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--teal)]" aria-hidden="true" />
+                {t("samplePreviewOld")}
+              </figcaption>
             </figure>
-            <figure className="min-w-0">
+            <figure className="sample-figure min-w-0">
               <Image
                 src="/samples/sample-bill-new.svg"
                 alt={t("samplePreviewAltNew")}
-                className="h-auto w-full rounded-lg border border-[#e2d6c0] bg-white"
+                className="sample-paper"
                 width={420}
                 height={560}
                 unoptimized
               />
-              <figcaption className="mt-1.5 text-xs font-medium text-[#57534e]">{t("samplePreviewNew")}</figcaption>
+              <figcaption className="mt-2 flex items-start gap-1.5 text-[0.72rem] font-semibold leading-snug text-[color:var(--muted)]">
+                <span className="mt-[0.34rem] block h-1.5 w-1.5 shrink-0 rounded-full bg-[color:var(--accent)]" aria-hidden="true" />
+                {t("samplePreviewNew")}
+              </figcaption>
             </figure>
           </div>
-          <Button variant="accent" block className="mt-4 !min-h-[3.25rem] text-base" onClick={onTrySample}>
+          <Button variant="accent" block className="mt-5 !min-h-[3.25rem] text-base" onClick={onTrySample}>
             {t("trySample")}
+            <span aria-hidden="true">→</span>
           </Button>
-          <p className="mt-3 text-center text-xs text-[#57534e]">{t("privacyNote")}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-[color:var(--muted)]">{t("privacyNote")}</p>
         </div>
       </section>
 
-      <section className="card p-4 sm:p-5" aria-labelledby="upload-heading">
-        <h2 id="upload-heading" className="text-lg font-bold">
-          {t("addBills")}
-        </h2>
-        <p className="mt-1 text-sm text-[#57534e]">{t("addBillsNote")}</p>
-        <Button variant="primary" block className="mt-4 !min-h-[3rem]" onClick={onAddBills}>
-          {t("addBills")}
-        </Button>
-        <p className="mt-3 text-xs text-[#57534e]">{t("typedEntryNote")}</p>
-      </section>
+      <section className="card ledger-panel">
+        <div className="ledger-item" role="group" aria-labelledby="upload-heading">
+          <div className="flex items-start gap-3">
+            <span className="index-tab index-tab-teal mt-0.5" aria-hidden="true">
+              02
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="upload-heading" className="display-title text-[1.4rem] font-bold leading-tight">
+                {t("addBills")}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-[color:var(--muted)]">{t("addBillsNote")}</p>
+              <Button variant="primary" block className="mt-4 !min-h-[3rem]" onClick={onAddBills}>
+                {t("addBills")}
+              </Button>
+              <p className="mt-2.5 text-xs leading-relaxed text-[color:var(--muted)]">{t("typedEntryNote")}</p>
+            </div>
+          </div>
+        </div>
 
-      <section className="card p-4 sm:p-5" aria-labelledby="gas-heading">
-        <h2 id="gas-heading" className="text-lg font-bold">
-          {t("gasBills")}
-        </h2>
-        <p className="mt-1 text-sm text-[#57534e]">{t("gasBillsNote")}</p>
-        <Button variant="secondary" block className="mt-4 !min-h-[3rem]" onClick={onGasBills}>
-          {t("gasBills")}
-        </Button>
+        <div className="ledger-item" role="group" aria-labelledby="gas-heading">
+          <div className="flex items-start gap-3">
+            <span className="index-tab index-tab-teal mt-0.5" aria-hidden="true">
+              03
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 id="gas-heading" className="display-title text-[1.4rem] font-bold leading-tight">
+                {t("gasBills")}
+              </h2>
+              <p className="mt-1 text-sm leading-relaxed text-[color:var(--muted)]">{t("gasBillsNote")}</p>
+              <Button variant="secondary" block className="mt-4 !min-h-[3rem]" onClick={onGasUpload}>
+                {t("gasUpload")}
+              </Button>
+              <Button variant="ghost" block className="mt-2 !min-h-[2.75rem]" onClick={onGasBills}>
+                {t("gasBills")}
+              </Button>
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );

@@ -48,9 +48,9 @@ export function SavingsPlanner({
 
   const inputId = "savings";
   return (
-    <Card>
-      <h2 className="display-title text-2xl font-bold">{t("savingsTitle")}</h2>
-      <p className="mt-1 text-sm text-[#57534e]">{t("savingsSubtitle")}</p>
+    <Card className="savings-card">
+      <h2 className="display-title text-[1.55rem] font-bold leading-tight">{t("savingsTitle")}</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-[color:var(--muted)]">{t("savingsSubtitle")}</p>
 
       <div className="mt-4 space-y-3">
         <div>
@@ -141,18 +141,18 @@ export function SavingsPlanner({
         ) : parsed.errorKey === "zero" ? (
           <Alert tone="warning">{t("savingsZero")}</Alert>
         ) : result ? (
-          <div className="rounded-xl border border-teal-300 bg-teal-50 p-4">
+          <div className="estimate-slip">
             <span className="badge badge-estimate">{t("savingsEstimateLabel")}</span>
-            <p className="num mt-2 text-lg font-bold text-[#115e59]">
+            <p className="num mt-2.5 text-lg font-bold leading-snug text-[color:var(--teal-strong)]">
               {t("savingsEstimate", {
                 units: formatUnits(result.units),
                 amount: formatPaise(result.paise),
               })}
             </p>
-            <p className="num mt-1 text-xs text-[#115e59]">
+            <p className="num mt-1.5 text-xs leading-relaxed text-[color:var(--teal-strong)]">
               {t("savingsRateLine", { rate: formatRate(result.ratePaisePerUnit) })}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-[#134e4a]">{t("savingsDisclaimer")}</p>
+            <p className="mt-2 text-xs leading-relaxed text-[color:var(--teal-strong)]">{t("savingsDisclaimer")}</p>
           </div>
         ) : (
           <Alert tone="warning">{t("savingsTooHigh")}</Alert>
