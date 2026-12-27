@@ -17,7 +17,7 @@ These are clean images made from our own sample files, so they say nothing about
 |---|---|---|---|
 | 26 Dec 2026 | 91ede82 | 116 / 116 | All unit and API tests, with Sarvam mocked. Browser tests: 17 / 17, also mocked. |
 | 26 Dec 2026, late | gas bills added | 130 / 130 | Browser tests: 19 / 19, Sarvam mocked. |
-| 27 Dec 2026 | 45dcf3d | 155 / 155 | Voice questions: unit and API tests use mocks. Browser tests: 21 / 21, also mocked. One live Saaras + Prism smoke only, not the full app route. |
+| 27 Dec 2026 | 45dcf3d | 155 / 155 | Voice questions: unit and API tests use mocks. Browser tests: 21 / 21, also mocked. Live `/api/ask` and `/api/speech` on synthetic sample data (see below); not a real bill or phone. |
 
 ## 3. Explanation and speech
 | Language | Cases | Numbers all correct | Template used | Checked by a speaker |
@@ -34,7 +34,9 @@ Piped gas, 26 Dec, made-up bills, one live call per case: a rising bill used the
 
 Live site, 26 Dec, made-up bills, one call each, sent at the same time: Gujarati electricity and Hindi gas explanations used the model's wording in 2.1 and 2.7 seconds, with correct numbers. Speech took 7.0 and 5.9 seconds. The newer synthetic bill uploaded and was read in 10 seconds, 12 of 12 fields correct. Another browser session could not open that bill (404).
 
-Voice question smoke, 27 Dec, commit 45dcf3d: one synthetic Gujarati clip (`content/first-call-gujarati.wav`, made by TTS, not a person) sent to Saaras v4; HTTP 200 in 3.1 seconds, 84 characters and language gu-IN. Prism then returned HTTP 200 in 0.4 seconds and chose `biggest_cause`. The transcript was not printed or stored. A full live `/api/ask` request through the app (audio, intent, explanation, speech token) has not been run; the 155 unit/API and 21 browser tests use mocks.
+Voice question smoke, 27 Dec, commit 45dcf3d: one synthetic Gujarati clip (`content/first-call-gujarati.wav`, made by TTS, not a person) sent to Saaras v4; HTTP 200 in 3.1 seconds, 84 characters and language gu-IN. Prism then returned HTTP 200 in 0.4 seconds and chose `biggest_cause`. The transcript was not printed or stored.
+
+Full `/api/ask` live check, 27 Dec, local dev server from the same commit, synthetic Gujarati clip and sample electricity bills: `/api/ask` returned HTTP 200 in 7.4 seconds (intent `biggest_cause`, source `model`, 177-character answer, speech token), then `/api/speech` returned HTTP 200 in 3.1 seconds with 779,732 bytes of RIFF/WAV audio (WAV magic bytes checked). Still synthetic sample bills and a synthetic clip, not a real bill, real person or phone. The 155 unit/API and 21 browser tests use mocks.
 
 ## 4. People
 Get consent first. No names.

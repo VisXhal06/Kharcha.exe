@@ -28,7 +28,7 @@
 
 ### Voice questions, 27 Dec 2026
 - P1 ask-by-voice built on branch `feat/voice-question` at 45dcf3d: POST /api/ask sends audio to Saaras v4, lets Prism pick one of four intents, then reuses the explanation and speech token. Four tap buttons do the same job if voice fails. Gas has no savings tip.
-- Tested with mocks (155 unit/API, 21 browser) and one live Saaras + Prism smoke only. Full /api/ask live, a real phone and a real bill are still untested. Not merged or deployed.
+- Tested with mocks (155 unit/API, 21 browser), plus a live full `/api/ask` -> `/api/speech` check on a synthetic Gujarati clip and sample bills (HTTP 200, 7.4 s + 3.1 s, model answer, WAV). A real phone, real voice and real bill are still untested. Not merged or deployed.
 
 ## 1. Product
 - Hackathon: Sarvam Year-End Hackathon, track "Save More Money". Hard cutoff 00:00 IST on 30 Dec; our target is 18:00 on 29 Dec.

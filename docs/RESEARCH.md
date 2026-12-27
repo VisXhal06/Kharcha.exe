@@ -30,6 +30,15 @@ Base URL https://api.sarvam.ai, header `api-subscription-key`.
 - 402 means credits are finished, not a rate limit.
 - Docs: https://docs.sarvam.ai/doc-ai/extract/overview, https://docs.sarvam.ai/api/token-factory/chat-completions, https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api, https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api, https://docs.sarvam.ai/api/token-factory/models/sarvam-prism, https://docs.sarvam.ai/api/getting-started/rate-limits
 
+## Languages and models, checked 27 Dec 2026
+Sources: https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul.md, https://docs.sarvam.ai/api/api-guides-tutorials/models/llms.txt, https://docs.sarvam.ai/api/token-factory/models/sarvam-105b.md, https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/how-to/specify-language-codes.md, https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/how-to/change-the-speaker-voice.md
+- Saaras v4 speech-to-text: 22 Indian languages and English; `language_code=unknown` auto-detects.
+- Bulbul v4-flash and v3 text-to-speech: 11 languages (10 Indian + English): bn-IN, gu-IN, hi-IN, kn-IN, ml-IN, mr-IN, od-IN, pa-IN, ta-IN, te-IN, en-IN. v4-flash uses persona IDs such as `pooja_gu_customer`, not v3 names like `shubh`.
+- Sarvam-105B and 105B-conversations: 10 most-spoken Indian languages and English (matches the Bulbul list). Prism is built on 105B.
+- Document AI Extract / Sarvam Vision and Sarvam Translate: 22 Indian languages and English. Mayura: 10 Indian languages and English.
+- The intersection for a full UI + explanation + speech + voice-question experience is 11 languages: the 3 we ship plus Bengali, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Adding any of these changes the `Language` contract and needs full UI, gas wording, prompt/template, grounding and speech-voice support.
+- The docs say a v4 voice persona is not restricted by the language tag, but each language has dedicated personas. Pick and test one per added language.
+
 ## Why electricity bills
 - Public projects in this track already cover general bill checks, voice expense logging and purchase advice.
 - We found no electricity-bill entry in GitHub and web searches. X and the full leaderboard were not searched, so this does not prove there is none.
