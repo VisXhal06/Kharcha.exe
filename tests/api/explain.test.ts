@@ -123,3 +123,12 @@ it("replaces gas wording on an electricity bill, and refuses gas savings", async
   expect(refused.status).toBe(400);
   expect(fetcher).not.toHaveBeenCalled();
 });
+
+it.each([
+  ["hi-IN", "आपका गैस बिल ₹613.50 बढ़ा। 60 दिनों के लिए भुगतान करें।"],
+  ["gu-IN", "તમારું ગેસ બિલ ₹613.50 વધ્યું. 60 દિવસ માટે બિલ ભરો."],
+  ["en-IN", "Your gas bill rose by ₹613.50. Pay your bill for 60 days."],
+])("uses the fallback for payment instructions even with valid numbers in %s", async (language, text) => {
+  const response = await gasReply(language, text);
+  expect(await response.json()).toMatchObject({ source: "template" });
+});

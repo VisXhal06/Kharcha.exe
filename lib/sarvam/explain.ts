@@ -78,6 +78,9 @@ const otherUtility = {
 };
 const languageNames = { "en-IN": "English", "hi-IN": "Hindi in Devanagari script", "gu-IN": "Gujarati in Gujarati script" };
 
+// The comparison has billing periods and charges, but no payment schedule.
+const paymentAdvice = /\b(?:pay (?:your|the|this) bill|payment (?:is due|deadline)|due date)\b|भुगतान (?:करें|करना|कीजिए)|बिल (?:भरें|चुकाएं|चुकाएँ)|ચુકવણી કર(?:ો|વી)|બિલ ભર(?:ો|વું)/iu;
+
 function inLanguage(text: string, language: ExplainRequest["language"]) {
   const gujarati = /\p{Script=Gujarati}/u.test(text), devanagari = /\p{Script=Devanagari}/u.test(text);
   if (language === "en-IN") return !gujarati && !devanagari;
@@ -90,6 +93,7 @@ type Quantity = number | string | null | undefined;
 function grounded(text: string, changePaise: number, money: Quantity[], counts: Quantity[], hasSavings: boolean,
   requireChange = true) {
   let normalized = normalize(text);
+  if (paymentAdvice.test(normalized)) return false;
   if (applianceNames.test(normalized) || (!hasSavings && savingWords.test(normalized))) return false;
   // Treat every uninterrupted comma-separated digit sequence as one numeral.
   const groups = normalized.match(/\d+(?:,\d+)+/g) ?? [];

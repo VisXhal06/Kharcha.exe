@@ -49,3 +49,6 @@ Get consent first. No names.
 - Open: all three live replies for a falling gas bill were rejected by our wording checks, so users saw the fixed template. The cause is not confirmed. Falling electricity bills need the same live check.
 - Fixed in 91ede82: in the first live round of 9 explanations, 2 of 3 Hindi replies with savings came back in English, 1 Hindi reply wrote units as rupees, 2 replies invented a zero saving, and 1 Gujarati reply invented a fan.
 - Open: speech slowed to 9 to 14 seconds with three requests at once. One at a time it took 2 to 4 seconds in four tries, then 19 seconds in a later one.
+
+### Payment wording regression, 27 Dec
+The local backend now falls back to the calculated template for tested payment instructions in Hindi, Gujarati and English, even when the amounts and day count match the sample bills. These examples are synthetic. Lint and typecheck exited 0, all 158 unit/API tests passed across 9 files, and the production build exited 0. Browser and live-provider checks were skipped for this wording-only change. Real speech and bill extraction remain unverified.
