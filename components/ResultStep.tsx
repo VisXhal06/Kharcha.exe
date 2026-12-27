@@ -8,6 +8,7 @@ import { formatPaise, formatRate, formatSignedPaise } from "@/lib/client/format"
 import { Alert, Button, Card, SampleBadge } from "./ui";
 import { SavingsPlanner } from "./SavingsPlanner";
 import { ListenPanel } from "./ListenPanel";
+import { VoiceQuestion } from "./VoiceQuestion";
 
 const CAUSE_LABEL_KEYS: Record<ChangeKind, MessageKey> = {
   longer_period: "causeLongerPeriod",
@@ -164,6 +165,15 @@ export function ResultStep({
         language={language}
         utility={utility}
         isSample={isSample}
+        oldBill={oldBill}
+        newBill={newBill}
+        savings={savingsInput}
+      />
+
+      <VoiceQuestion
+        t={t}
+        language={language}
+        utility={utility}
         oldBill={oldBill}
         newBill={newBill}
         savings={savingsInput}

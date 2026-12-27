@@ -62,6 +62,19 @@ export type ExplainResponse = {
   text: string; source: "model" | "template"; speechToken: string;
 };
 
+export type AskIntent = "why_change" | "biggest_cause" | "how_to_save" | "other";
+export type AskRequest = {
+  context: ExplainRequest;
+  intent?: AskIntent;              // button tap; omitted when audio is sent
+};
+export type AskResponse = {
+  transcript: string | null;       // spoken question, null for a button tap
+  intent: AskIntent;
+  text: string;
+  source: "model" | "template";
+  speechToken: string;
+};
+
 export type ApiError = {
   code: "invalid_input" | "file_too_large" | "unsupported_file" | "password_protected"
     | "unreadable" | "limit_reached" | "provider_error" | "not_found";
@@ -115,6 +128,14 @@ export const explainRequestSchema = z.object({
   oldBill: billFieldsSchema, newBill: billFieldsSchema, savings: savingsInputSchema.optional(), language: languageSchema,
   utility: z.enum(["electricity", "gas"]).optional(),
 }) satisfies z.ZodType<ExplainRequest>;
+export const askIntentSchema = z.enum(["why_change", "biggest_cause", "how_to_save", "other"]);
+export const askRequestSchema = z.object({
+  context: explainRequestSchema, intent: askIntentSchema.optional(),
+}) satisfies z.ZodType<AskRequest>;
+export const askResponseSchema = z.object({
+  transcript: z.string().nullable(), intent: askIntentSchema, text: z.string(),
+  source: z.enum(["model", "template"]), speechToken: z.string(),
+}) satisfies z.ZodType<AskResponse>;
 export const explainResponseSchema = z.object({
   text: z.string(), source: z.enum(["model", "template"]), speechToken: z.string(),
 }) satisfies z.ZodType<ExplainResponse>;

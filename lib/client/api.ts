@@ -1,9 +1,12 @@
 import {
   apiErrorSchema,
+  askResponseSchema,
   billFieldsSchema,
   billStatusSchema,
   explainResponseSchema,
   type ApiError,
+  type AskIntent,
+  type AskResponse,
   type BillStatus,
   type ExplainRequest,
   type ExplainResponse,
@@ -148,6 +151,41 @@ export async function requestExplain(payload: ExplainRequest, signal?: AbortSign
     throw new RequestError("provider_error", true);
   }
   const parsed = explainResponseSchema.safeParse(data);
+  if (!parsed.success) throw new RequestError("provider_error", true);
+  return parsed.data;
+}
+
+export type AskPayload = {
+  context: ExplainRequest;
+  intent?: AskIntent;
+  audio?: Blob;
+  audioName?: string;
+  durationMs?: number;
+};
+
+export async function requestAsk(payload: AskPayload, signal?: AbortSignal): Promise<AskResponse> {
+  const form = new FormData();
+  form.set("context", JSON.stringify(payload.context));
+  if (payload.intent) form.set("intent", payload.intent);
+  if (payload.audio) {
+    const name = payload.audioName ?? (payload.audio instanceof File ? payload.audio.name : "question.webm");
+    form.set("audio", payload.audio, name);
+    if (payload.durationMs !== undefined) form.set("durationMs", String(payload.durationMs));
+  }
+  let response: Response;
+  try {
+    response = await fetch("/api/ask", { method: "POST", body: form, signal });
+  } catch (error) {
+    throw toRequestError(error);
+  }
+  if (!response.ok) throw await errorFromResponse(response);
+  let data: unknown;
+  try {
+    data = await response.json();
+  } catch {
+    throw new RequestError("provider_error", true);
+  }
+  const parsed = askResponseSchema.safeParse(data);
   if (!parsed.success) throw new RequestError("provider_error", true);
   return parsed.data;
 }

@@ -24,6 +24,9 @@ export async function sarvam(path: string, options: {
     if (path === "/doc-ai/v1/job/extract" && (response.status === 400 || response.status === 422)) {
       throw new Failure("unreadable");
     }
+    if (path === "/speech-to-text" && (response.status === 400 || response.status === 422)) {
+      throw new Failure("invalid_input");
+    }
     const error = new Failure("provider_error");
     if (options.retry === false || attempt === 2 || !(response.status === 429 || response.status >= 500)) throw error;
     const after = response.headers.get("retry-after");

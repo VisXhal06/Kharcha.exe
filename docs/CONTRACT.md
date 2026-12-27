@@ -65,6 +65,19 @@ export type ExplainResponse = {
   text: string; source: "model" | "template"; speechToken: string;
 };
 
+export type AskIntent = "why_change" | "biggest_cause" | "how_to_save" | "other";
+export type AskRequest = {
+  context: ExplainRequest;
+  intent?: AskIntent;              // button tap; omitted when audio is sent
+};
+export type AskResponse = {
+  transcript: string | null;       // spoken question, null for a button tap
+  intent: AskIntent;
+  text: string;
+  source: "model" | "template";
+  speechToken: string;
+};
+
 export type ApiError = {
   code: "invalid_input" | "file_too_large" | "unsupported_file" | "password_protected"
     | "unreadable" | "limit_reached" | "provider_error" | "not_found";
@@ -87,6 +100,7 @@ export type ApiError = {
 | GET /api/bills/[token] | none | 200 BillStatus |
 | POST /api/explain | ExplainRequest | 200 ExplainResponse |
 | POST /api/speech | { text, language, speechToken } | 200 audio bytes |
+| POST /api/ask | multipart: context (ExplainRequest JSON) and exactly one of audio (file, max 20 seconds) or intent | 200 AskResponse |
 
 - Errors return ApiError with status 400, 404, 413, 415, 429 or 502.
 - The bill token is a signed, expiring wrapper around the Extract job ID.
@@ -94,3 +108,6 @@ export type ApiError = {
 - /api/explain recalculates on the server; it never trusts totals from the browser.
 - speechToken signs the exact text and language, so /api/speech cannot be used to read arbitrary text.
 - Extract should return amounts as printed; code converts them to paise.
+- /api/ask returns invalid_input when neither audio nor intent is sent, when both are sent, or when a gas request includes savings.
+- /api/ask transcribes audio with saaras:v4, picks the intent with sarvam-prism, then reuses the explanation and speechToken rules. A button tap sends intent directly, so questions still work if voice fails.
+- /api/ask never stores or logs audio, transcripts or bill numbers.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { CompareResult, ExplainRequest, SavingsResult } from "../contracts";
+import type { AskIntent, CompareResult, ExplainRequest, SavingsResult } from "../contracts";
 import { sarvam } from "./client";
 
 const copy = {
@@ -87,7 +87,8 @@ function inLanguage(text: string, language: ExplainRequest["language"]) {
 }
 
 type Quantity = number | string | null | undefined;
-function grounded(text: string, changePaise: number, money: Quantity[], counts: Quantity[], hasSavings: boolean) {
+function grounded(text: string, changePaise: number, money: Quantity[], counts: Quantity[], hasSavings: boolean,
+  requireChange = true) {
   let normalized = normalize(text);
   if (applianceNames.test(normalized) || (!hasSavings && savingWords.test(normalized))) return false;
   // Treat every uninterrupted comma-separated digit sequence as one numeral.
@@ -131,7 +132,7 @@ function grounded(text: string, changePaise: number, money: Quantity[], counts: 
       }
     }
   }
-  return foundChange;
+  return requireChange ? foundChange : true;
 }
 
 const completion = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })) });
@@ -185,4 +186,124 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
     }
   }
   return { source: "template" as const, text: draft };
+}
+
+const askCopy = {
+  "en-IN": {
+    gasNoSavings: "There is no savings tip for piped gas bills yet.",
+    pickSavings: "Pick one appliance and fewer hours to see an estimated saving for the next bill.",
+    otherElectricity: "I can explain why your bill changed, its biggest cause, or how to save on the next bill. Ask one of those or tap a question.",
+    otherGas: "I can explain why your gas bill changed or its biggest cause. Ask one of those or tap a question.",
+  },
+  "hi-IN": {
+    gasNoSavings: "पाइप गैस बिलों के लिए बचत का सुझाव अभी उपलब्ध नहीं है।",
+    pickSavings: "अगले बिल पर अनुमानित बचत देखने के लिए कोई एक उपकरण और कम घंटे चुनें।",
+    otherElectricity: "मैं बता सकता हूँ कि बिल क्यों बदला, सबसे बड़ा कारण क्या था, या अगले बिल पर बचत कैसे करें। इनमें से कुछ पूछें या नीचे कोई सवाल दबाएँ।",
+    otherGas: "मैं बता सकता हूँ कि गैस बिल क्यों बदला या सबसे बड़ा कारण क्या था। इनमें से कुछ पूछें या नीचे कोई सवाल दबाएँ।",
+  },
+  "gu-IN": {
+    gasNoSavings: "પાઇપ ગેસ બિલ માટે બચતનો ઉપાય હજી ઉપલબ્ધ નથી.",
+    pickSavings: "આગલા બિલ પર અંદાજિત બચત જોવા એક ઉપકરણ અને ઓછા કલાક પસંદ કરો.",
+    otherElectricity: "હું કહી શકું કે બિલ કેમ બદલાયું, સૌથી મોટું કારણ શું હતું, અથવા આગલા બિલ પર બચત કેમ કરવી. એમાંથી કંઈ પૂછો અથવા નીચે સવાલ પસંદ કરો.",
+    otherGas: "હું કહી શકું કે ગેસ બિલ કેમ બદલાયું અથવા સૌથી મોટું કારણ શું હતું. એમાંથી કંઈ પૂછો અથવા નીચે સવાલ પસંદ કરો.",
+  },
+};
+
+function savingsTemplate(language: ExplainRequest["language"], estimate: SavingsResult) {
+  const amount = rupees(estimate.paise), units = String(estimate.units);
+  switch (language) {
+    case "en-IN":
+      return "Using the appliance less could save about " + amount + " on the next bill (about " + units +
+        " kWh). This is an estimate.";
+    case "hi-IN":
+      return "उपकरण कम चलाने से अगले बिल पर लगभग " + amount + " (करीब " + units +
+        " kWh) बच सकते हैं। यह सिर्फ़ अनुमान है।";
+    case "gu-IN":
+      return "ઉપકરણ ઓછું ચલાવવાથી આગલા બિલ પર આશરે " + amount + " (લગભગ " + units +
+        " kWh) બચી શકે છે. આ ફક્ત અંદાજ છે.";
+  }
+}
+
+async function modelReply(prompt: string, facts: Record<string, unknown>, draft: string,
+  request: Request, schemaName: string) {
+  const reply = await sarvam("/v2/chat/completions", { paid: request, body: JSON.stringify({
+    model: "sarvam-105b-conversations", response_format: { type: "json_schema", json_schema: {
+      name: schemaName, strict: true, schema: { type: "object", properties: { text: { type: "string" } },
+        required: ["text"], additionalProperties: false },
+    } }, messages: [
+      { role: "system", content: prompt },
+      { role: "user", content: JSON.stringify({ ...facts, draft }) },
+    ],
+  }) });
+  const response = completion.safeParse(reply);
+  const content = response.success && response.data.choices[0]?.message.content;
+  if (!content) return null;
+  try { return wording.safeParse(JSON.parse(content)); } catch { return null; }
+}
+
+async function explainBiggestCause(comparison: Extract<CompareResult, { ok: true }>, input: ExplainRequest,
+  request: Request) {
+  const { oldBill, newBill, language, utility = "electricity" } = input;
+  const gas = utility === "gas";
+  const causes = { ...copy[language], ...(gas && gasCopy[language]) };
+  const parts = comparison.parts.filter(part => part.amountPaise !== 0).map(part => ({
+    cause: causes[part.kind], amount: rupees(part.amountPaise),
+  }));
+  const draft = template(input, comparison.changePaise, parts[0]);
+  if (comparison.changePaise === 0 || !parts[0]) return { source: "template" as const, text: draft };
+  const facts = { ...(gas && { utility: "piped gas", unitName: "SCM" }), change: rupees(comparison.changePaise),
+    largestCause: parts[0], oldUnits: oldBill.units, newUnits: newBill.units,
+    oldBillingDays: oldBill.billingDays, newBillingDays: newBill.billingDays };
+  const prompt = "Explain only the single largest cause of the change in current " + (gas ? "piped gas" : "electricity") +
+    " charges in " + languageNames[language] + ". Write every word in that language. Follow the meaning of the draft and make it warm and natural." +
+    " Use at most two short, simple sentences a household can follow. State the change amount and its direction, and state the largest cause and its amount." +
+    " Use only numbers from the facts, written as digits. Never use percentages or claim the tariff or rate was raised." +
+    (gas ? " The quantity used is in SCM. Never mention electricity, kWh or watts." : "") +
+    " Write ₹ only before money, never before units, days, hours or watts. Never name a specific appliance. Do not mention savings.";
+  const result = await modelReply(prompt, facts, draft, request, "bill_biggest_cause");
+  const money = [facts.change, parts[0].amount];
+  const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays];
+  if (result?.success && inLanguage(result.data.text, language) && !otherUtility[utility].test(result.data.text)
+    && grounded(result.data.text, comparison.changePaise, money, counts, false)) {
+    return { source: "model" as const, text: result.data.text };
+  }
+  return { source: "template" as const, text: draft };
+}
+
+async function explainSavings(comparison: Extract<CompareResult, { ok: true }>, estimate: SavingsResult | null,
+  input: ExplainRequest, request: Request) {
+  const { oldBill, newBill, language, utility = "electricity" } = input;
+  const local = askCopy[language];
+  if (utility === "gas") return { source: "template" as const, text: local.gasNoSavings };
+  if (!estimate || !input.savings) return { source: "template" as const, text: local.pickSavings };
+  const draft = savingsTemplate(language, estimate);
+  const savings = { ...input.savings, unitsSaved: estimate.units, estimatedSavings: rupees(estimate.paise) };
+  const facts = { change: rupees(comparison.changePaise), oldUnits: oldBill.units, newUnits: newBill.units,
+    oldBillingDays: oldBill.billingDays, newBillingDays: newBill.billingDays, savings };
+  const prompt = "Explain how to save on the next electricity bill in " + languageNames[language] +
+    ". Write every word in that language. Follow the meaning of the draft and make it warm and natural." +
+    " Use at most two short, simple sentences a household can follow. Use only numbers from the facts, written as digits." +
+    " Include the estimated saving amount and the estimated units saved. Say that it is an estimate." +
+    " Never use percentages or claim the tariff or rate was raised. Write ₹ only before money, never before units, hours or watts." +
+    " Never name a specific appliance. Do not mention arrears or credits.";
+  const result = await modelReply(prompt, facts, draft, request, "bill_savings_answer");
+  const money = [facts.change, savings.estimatedSavings];
+  const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays,
+    savings.unitsSaved, savings.watts, savings.quantity, savings.fewerHoursPerDay, savings.days];
+  if (result?.success && inLanguage(result.data.text, language) && !otherUtility[utility].test(result.data.text)
+    && grounded(result.data.text, comparison.changePaise, money, counts, true, false)) {
+    return { source: "model" as const, text: result.data.text };
+  }
+  return { source: "template" as const, text: draft };
+}
+
+export async function answerIntent(intent: AskIntent, comparison: Extract<CompareResult, { ok: true }>,
+  estimate: SavingsResult | null, input: ExplainRequest, request: Request) {
+  if (intent === "why_change") return explain(comparison, estimate, input, request);
+  if (intent === "other") {
+    const local = askCopy[input.language];
+    return { source: "template" as const, text: input.utility === "gas" ? local.otherGas : local.otherElectricity };
+  }
+  if (intent === "how_to_save") return explainSavings(comparison, estimate, input, request);
+  return explainBiggestCause(comparison, input, request);
 }
