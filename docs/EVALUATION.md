@@ -52,3 +52,6 @@ Get consent first. No names.
 
 ### Payment wording regression, 27 Dec
 The local backend now falls back to the calculated template for tested payment instructions in Hindi, Gujarati and English, even when the amounts and day count match the sample bills. These examples are synthetic. Lint and typecheck exited 0, all 158 unit/API tests passed across 9 files, and the production build exited 0. Browser and live-provider checks were skipped for this wording-only change. Real speech and bill extraction remain unverified.
+
+### Biggest-cause answer, 27 Dec
+On synthetic bills, a mocked answer gave the overall change but omitted the amount attributable to the biggest cause. The API returned the calculated template including that amount. Lint and typecheck exited 0. Unit/API tests passed (159/159, 9 files). The production build exited 0 using local dependencies in the clean checkout after an initial build could not resolve a linked dependency directory. Browser and live Sarvam checks were skipped for this backend change.

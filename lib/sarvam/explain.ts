@@ -91,7 +91,7 @@ function inLanguage(text: string, language: ExplainRequest["language"]) {
 
 type Quantity = number | string | null | undefined;
 function grounded(text: string, changePaise: number, money: Quantity[], counts: Quantity[], hasSavings: boolean,
-  requireChange = true) {
+  requireChange = true, requiredCauseAmount?: string) {
   let normalized = normalize(text);
   if (paymentAdvice.test(normalized)) return false;
   if (applianceNames.test(normalized) || (!hasSavings && savingWords.test(normalized))) return false;
@@ -105,6 +105,8 @@ function grounded(text: string, changePaise: number, money: Quantity[], counts: 
     .map(value => (value.startsWith("-") ? "-" : "") + magnitude(value.replace(/^-/, ""))));
   const allowedMoney = known(money), allowedCounts = known(counts);
   const change = magnitude(rupees(Math.abs(changePaise)).slice(1));
+  const causeMagnitude = requiredCauseAmount && magnitude(requiredCauseAmount.replace(/[-\u20b9]/g, ""));
+  let foundCauseAmount = false;
   let foundChange = false;
   const sentences = normalized.split(/\.(?!\d)|[!?।\n]+/u).filter(sentence => sentence.trim());
   if (sentences.length > 3) return false;
@@ -117,6 +119,7 @@ function grounded(text: string, changePaise: number, money: Quantity[], counts: 
         if (before && after) return false;
         const sign = before || after;
         const value = magnitude(digits);
+        if ((symbol || word) && value === causeMagnitude) foundCauseAmount = true;
         if (value === change) {
           if ((sign === "-" && changePaise >= 0) || (sign === "+" && changePaise < 0)) return false;
           mentionsChange = true;
@@ -136,7 +139,7 @@ function grounded(text: string, changePaise: number, money: Quantity[], counts: 
       }
     }
   }
-  return requireChange ? foundChange : true;
+  return (!requireChange || foundChange) && (!requiredCauseAmount || foundCauseAmount);
 }
 
 const completion = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })) });
@@ -268,7 +271,7 @@ async function explainBiggestCause(comparison: Extract<CompareResult, { ok: true
   const money = [facts.change, parts[0].amount];
   const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays];
   if (result?.success && inLanguage(result.data.text, language) && !otherUtility[utility].test(result.data.text)
-    && grounded(result.data.text, comparison.changePaise, money, counts, false)) {
+    && grounded(result.data.text, comparison.changePaise, money, counts, false, true, parts[0].amount)) {
     return { source: "model" as const, text: result.data.text };
   }
   return { source: "template" as const, text: draft };

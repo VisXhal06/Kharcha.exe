@@ -299,3 +299,12 @@ it("rejects an empty or failed transcript and a malformed Prism answer", async (
   expect(await prismRejected.json()).toMatchObject({ code: "provider_error" });
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it("supplies the calculated amount when a biggest-cause answer only states the total", async () => {
+  fetcher.mockResolvedValueOnce(modelReply("Your bill rose by ₹613.50. Higher daily use was the biggest cause."));
+  const response = await ask({ context: context(), intent: "biggest_cause" });
+  expect(response.status).toBe(200);
+  const answer = await response.json();
+  expect(answer.source).toBe("template");
+  expect(answer.text).toContain("₹434.00");
+});
