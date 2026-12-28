@@ -73,7 +73,10 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
 
   // Total change first, then causes largest first.
   await expect(page.getByTestId("total-change")).toHaveText("+₹613.50");
-  await expect(page.getByText("Current charges went up by ₹613.50")).toBeVisible();
+  await expect(page.getByTestId("result-conclusion")).toHaveText(
+    "Conclusion: current charges went up by ₹613.50. The biggest cause was Higher daily use.",
+  );
+  await expect(page.getByText("Current charges went up by ₹613.50", { exact: true })).toBeVisible();
   const kinds = await page
     .locator('[data-testid="causes"] li')
     .evaluateAll((items) => items.map((item) => item.getAttribute("data-kind")));

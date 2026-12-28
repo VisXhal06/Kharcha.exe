@@ -21,6 +21,8 @@ test("typed gas bills are compared in SCM, then explained as gas", async ({ page
   await page.getByRole("button", { name: "Compare these bills" }).click();
 
   await expect(page.getByTestId("total-change")).toHaveText("+₹315.00");
+  await expect(page.getByTestId("result-conclusion")).toContainText("₹315.00");
+  await expect(page.locator("main")).not.toContainText(/kWh|electricity/i);
   await expect(page.locator('[data-kind="daily_use"]')).toContainText("+₹315.00");
   await expect(page.getByText("Average cost per SCM")).toBeVisible();
   await expect(page.getByText("There is no savings tip for gas bills yet.")).toBeVisible();
