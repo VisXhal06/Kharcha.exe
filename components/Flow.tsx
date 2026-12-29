@@ -242,7 +242,7 @@ export function Flow() {
   const showBack = step !== "home";
 
   return (
-    <div className="app-shell pt-4 sm:pt-6">
+    <div className="app-shell pt-3 sm:pt-5">
       <header className="masthead">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">

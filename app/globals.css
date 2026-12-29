@@ -4,16 +4,16 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f3ecdf;
-  --canvas-deep: #e9dfcd;
-  --sheet: #fffdf7;
-  --sheet-soft: #faf4e8;
-  --sheet-sage: #f4f9f6;
-  --ink: #1b1714;
-  --muted: #665c51;
-  --muted-2: #877b6d;
-  --line: #e1d6c2;
-  --line-strong: #c6b79c;
+  --canvas: #eef3f1;
+  --canvas-deep: #e2ebe7;
+  --sheet: #ffffff;
+  --sheet-soft: #f4f8f6;
+  --sheet-sage: #eef7f3;
+  --ink: #17211e;
+  --muted: #4f5f5a;
+  --muted-2: #6d7c77;
+  --line: #d5e0db;
+  --line-strong: #b7c7c1;
   --accent: #c2410c;
   --accent-strong: #9a3412;
   --accent-soft: #fff1e7;
@@ -35,7 +35,7 @@
   --warn-soft: #fff5dc;
   --warn-line: #eac77e;
   --focus: #0e625a;
-  --shadow-sheet: 0 1px 0 rgba(27, 23, 20, 0.05), 0 16px 34px -28px rgba(27, 23, 20, 0.38);
+  --shadow-sheet: 0 1px 0 rgba(23, 33, 30, 0.04), 0 14px 28px -24px rgba(23, 33, 30, 0.28);
   --font-indic: var(--font-noto-gujarati), var(--font-noto-devanagari), var(--font-noto-bengali),
     var(--font-noto-gurmukhi), var(--font-noto-kannada), var(--font-noto-malayalam), var(--font-noto-oriya),
     var(--font-noto-tamil), var(--font-noto-telugu), "Noto Sans Gujarati", "Noto Sans Devanagari",
@@ -52,8 +52,7 @@
   body {
     background-color: var(--canvas);
     color: var(--ink);
-    background-image: radial-gradient(rgba(27, 23, 20, 0.055) 0.65px, transparent 0.65px);
-    background-size: 7px 7px;
+    background-image: none;
     font-family: var(--font-funnel-sans), var(--font-indic), sans-serif;
     line-height: 1.5;
   }
@@ -68,7 +67,7 @@
   }
 
   ::selection {
-    background: #f8d8c2;
+    background: #f3d2c0;
     color: var(--ink);
   }
 
@@ -90,11 +89,11 @@
   }
 
   .page-title {
-    font-size: clamp(2.05rem, 6vw, 3.1rem);
+    font-size: clamp(1.7rem, 5.2vw, 2.45rem);
   }
 
   .hero-title {
-    font-size: clamp(2.2rem, 8vw, 3.5rem);
+    font-size: clamp(1.75rem, 6.2vw, 2.55rem);
   }
 
   html:lang(gu-IN) .display-title,
@@ -121,7 +120,7 @@
   html:lang(pa-IN) .page-title,
   html:lang(ta-IN) .page-title,
   html:lang(te-IN) .page-title {
-    font-size: clamp(1.85rem, 5.5vw, 2.85rem);
+    font-size: clamp(1.55rem, 4.8vw, 2.25rem);
   }
 
   html:lang(gu-IN) .hero-title,
@@ -134,7 +133,7 @@
   html:lang(pa-IN) .hero-title,
   html:lang(ta-IN) .hero-title,
   html:lang(te-IN) .hero-title {
-    font-size: clamp(1.9rem, 6.8vw, 3.05rem);
+    font-size: clamp(1.6rem, 5.4vw, 2.35rem);
   }
 
   .app-shell {
@@ -149,8 +148,8 @@
   }
 
   .masthead {
-    padding-top: 1.15rem;
-    padding-bottom: 0.9rem;
+    padding-top: 0.85rem;
+    padding-bottom: 0.7rem;
     border-bottom: 1px dashed var(--line-strong);
   }
 
@@ -180,7 +179,7 @@
   .card {
     background: var(--sheet);
     border: 1px solid var(--line);
-    border-radius: 16px;
+    border-radius: 14px;
     box-shadow: var(--shadow-sheet);
   }
 
@@ -208,7 +207,7 @@
     padding: 0.25rem 0.3rem;
     border: 1px solid var(--line);
     border-radius: 999px;
-    background: rgba(255, 253, 247, 0.55);
+    background: rgba(255, 255, 255, 0.78);
     color: var(--muted);
     font-size: 0.7rem;
     font-weight: 600;
@@ -235,7 +234,7 @@
   .step-chip-active {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fffdf7;
+    color: #ffffff;
     font-weight: 700;
     box-shadow: 0 2px 0 rgba(154, 52, 18, 0.24);
   }
@@ -311,7 +310,7 @@
   .btn-accent {
     background: var(--accent);
     border-color: var(--accent);
-    color: #fffdf7;
+    color: #ffffff;
     box-shadow: 0 2px 0 rgba(154, 52, 18, 0.28);
   }
 
@@ -432,7 +431,7 @@
     padding: 0.55rem 0.75rem;
     border: 1px solid var(--line-strong);
     border-radius: 10px;
-    background: #fffefa;
+    background: #ffffff;
     color: var(--ink);
     font-family: inherit;
     font-size: 1rem;
@@ -458,7 +457,7 @@
     border-color: var(--teal);
     outline: 3px solid rgba(14, 98, 90, 0.2);
     outline-offset: 1px;
-    background: #fffefb;
+    background: #ffffff;
     box-shadow: none;
   }
 
@@ -544,93 +543,54 @@
     color: var(--muted);
   }
 
-  /* Language picker */
+  /* Language picker: compact two-column choices so all 11 fit on one screen. */
   .language-list {
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    background: var(--sheet);
-    box-shadow: var(--shadow-sheet);
-  }
-
-  .language-list li + li {
-    border-top: 1px dashed var(--line-strong);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
   }
 
   .language-row {
     display: flex;
     align-items: center;
-    gap: 0.85rem;
     width: 100%;
-    min-height: 5.65rem;
-    padding: 1rem 1.05rem;
-    border: 0;
-    background: transparent;
+    min-height: 4.15rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--sheet);
     color: var(--ink);
     text-align: left;
     cursor: pointer;
-    transition: background-color 130ms ease;
+    box-shadow: var(--shadow-sheet);
+    transition:
+      background-color 130ms ease,
+      border-color 130ms ease;
   }
 
   .language-row:hover {
     background: var(--sheet-soft);
+    border-color: var(--teal-line);
   }
 
   .language-row:active {
     background: var(--accent-soft);
+    border-color: var(--accent-line);
   }
 
   .language-row:focus-visible {
-    outline-offset: -4px;
+    outline-offset: 2px;
     border-radius: 12px;
-  }
-
-  .language-index {
-    flex: 0 0 auto;
-    align-self: flex-start;
-    width: 1.4rem;
-    padding-top: 0.35rem;
-    font-family: var(--font-funnel-display), sans-serif;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--muted-2);
   }
 
   .language-native {
     display: block;
     font-family: var(--font-funnel-display), var(--font-indic), sans-serif;
-    font-size: 1.65rem;
+    font-size: 1.2rem;
     font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.01em;
+    line-height: 1.2;
+    letter-spacing: 0;
     color: var(--ink);
-  }
-
-  .language-arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 auto;
-    width: 2.15rem;
-    height: 2.15rem;
-    border: 1px solid var(--line-strong);
-    border-radius: 999px;
-    color: var(--ink);
-    font-size: 1rem;
-    line-height: 1;
-    transition:
-      background-color 130ms ease,
-      border-color 130ms ease,
-      color 130ms ease,
-      transform 130ms ease;
-  }
-
-  .language-row:hover .language-arrow {
-    border-color: var(--accent);
-    background: var(--accent);
-    color: #fffdf7;
-    transform: translateX(2px);
   }
 
   /* Home: sample preview sheet and ruled action ledger */
@@ -816,7 +776,7 @@
 
   /* Savings slip and explanation letter */
   .savings-card {
-    border-color: #cfe3db;
+    border-color: var(--teal-line);
     background: var(--sheet-sage);
   }
 
@@ -824,7 +784,7 @@
     padding: 1rem;
     border: 1px solid var(--teal-line);
     border-radius: 12px;
-    background: #eef8f4;
+    background: #e8f5f0;
   }
 
   .explanation-slip {
@@ -832,7 +792,7 @@
     border: 1px solid var(--line);
     border-left: 3px solid var(--accent-line);
     border-radius: 12px;
-    background: #fffaf2;
+    background: #f7fbf9;
     font-size: 1rem;
     line-height: 1.7;
   }
@@ -880,7 +840,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.35rem;
-    margin-top: 2.35rem;
+    margin-top: 1.6rem;
     padding-top: 1rem;
     padding-bottom: 2.5rem;
     border-top: 1px dashed var(--line-strong);
@@ -907,7 +867,7 @@
     transform: none;
   }
 
-  .language-row:hover .language-arrow {
-    transform: none;
+  .language-row:hover {
+    background: var(--sheet-soft);
   }
 }
