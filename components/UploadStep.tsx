@@ -11,7 +11,7 @@ import { formatPaise, formatUnits } from "@/lib/client/format";
 import { Alert, Button, Card, Spinner } from "./ui";
 
 export type EvidenceMap = Partial<Record<keyof BillFields, Evidence>>;
-export type ReadyBill = { fields: BillFields; evidence: EvidenceMap; fileName: string };
+export type ReadyBill = { fields: BillFields; evidence: EvidenceMap; fileName: string; file?: File };
 
 const UPLOAD_ERROR_KEYS: Record<ApiErrorCode, MessageKey> = {
   invalid_input: "uploadInvalid",
@@ -88,7 +88,7 @@ function UploadSlot({
         throw new RequestError(result.error.code, result.error.retryable);
       }
       if (result.status !== "ready") throw new RequestError("provider_error", true);
-      const data: ReadyBill = { fields: result.fields, evidence: result.evidence, fileName: file.name };
+      const data: ReadyBill = { fields: result.fields, evidence: result.evidence, fileName: file.name, file: prepared };
       if (!mountedRef.current) return;
       setReady(data);
       setStatus("ready");

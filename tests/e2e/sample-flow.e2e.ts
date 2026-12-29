@@ -36,6 +36,10 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
 
   await openSampleConfirm(page);
   await expect(page.getByRole("heading", { name: "Check every number" })).toBeVisible();
+  await expect(page.getByText("Read the older bill as text")).toHaveCount(0);
+  await expect(page.getByText("Read the newer bill as text")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Read this bill as text" })).toHaveCount(0);
+  await expect(page.getByText("Choose the bill file again")).toHaveCount(0);
   expect(apiRequests).toEqual([]);
 
   // Sample confirm is a compact summary with Compare near the top and an Edit numbers button.
@@ -141,6 +145,11 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
   });
   expect(speechRequests).toHaveLength(0);
   await expect(page.locator("audio")).toHaveCount(0);
+
+  await expect(page.getByRole("button", { name: "Listen", exact: true })).toBeVisible();
+  await expect(page.getByTestId("extra-tools")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "More ways to use this result" })).toBeVisible();
+  await expect(page.getByText("Voice agent is not configured on this server yet. The other tools still work.")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Listen", exact: true }).click();
   await expect(page.locator("audio")).toBeVisible();
@@ -251,6 +260,8 @@ test("typed entry leads when upload is skipped, validates, retries explain and s
   await expect(page.getByRole("heading", { name: "Add two bills from the same connection" })).toBeVisible();
   await page.getByRole("button", { name: "Type the numbers instead" }).click();
   await expect(page.getByRole("heading", { name: "Check every number" })).toBeVisible();
+  await expect(page.getByText("Choose the bill file again")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Read this bill as text" })).toHaveCount(0);
 
   // Blank typed entry is highlighted.
   await expect(page.getByText("Missing - please enter").first()).toBeVisible();
