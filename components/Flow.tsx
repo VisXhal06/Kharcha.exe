@@ -269,7 +269,7 @@ export function Flow() {
                   <span className="step-index" aria-hidden="true">
                     {done ? "✓" : index + 1}
                   </span>
-                  <span className="truncate">{t(STEP_LABEL_KEYS[item as Exclude<Step, "language">])}</span>
+                  <span className="min-w-0 whitespace-normal leading-tight">{t(STEP_LABEL_KEYS[item as Exclude<Step, "language">])}</span>
                 </div>
               </li>
             );

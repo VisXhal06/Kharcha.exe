@@ -155,6 +155,19 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
   ).toBeVisible();
 });
 
+test("changing savings after an explanation keeps the explanation and asks to explain again", async ({ page }) => {
+  await mockExplain(page, {
+    text: "Your current charges rose by ₹613.50. Higher daily use was the biggest cause.",
+  });
+  await submitSampleToResult(page);
+  await page.getByRole("button", { name: "Explain this result" }).click();
+  await expect(page.getByText("Your current charges rose by ₹613.50. Higher daily use was the biggest cause.")).toBeVisible();
+  await page.locator("#savings-hours").fill("2");
+  await expect(page.getByText("Your current charges rose by ₹613.50. Higher daily use was the biggest cause.")).toBeVisible();
+  await expect(page.getByText("Savings changed. Explain again to include the new estimate.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Listen", exact: true })).toHaveCount(0);
+});
+
 test("sample stays usable with a saved explanation when the explain limit is reached", async ({ page }) => {
   await page.route("**/api/explain", async (route) => {
     await route.fulfill({

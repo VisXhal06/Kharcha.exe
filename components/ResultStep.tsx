@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { BillFields, ChangeKind, Language, SavingsInput, Utility } from "@/lib/contracts";
 import type { CompareResult } from "@/lib/contracts";
 import type { MessageKey, TFunction } from "@/lib/i18n";
-import { conclusionText } from "@/lib/client/conclusion";
+import { conclusionCauseLabel, conclusionText } from "@/lib/client/conclusion";
 import { formatPaise, formatRate, formatSignedPaise } from "@/lib/client/format";
 import { Alert, Button, Card, SampleBadge } from "./ui";
 import { SavingsPlanner } from "./SavingsPlanner";
@@ -89,7 +89,7 @@ export function ResultStep({
           </p>
           <p className="mt-2 text-base font-semibold leading-snug">{headline}</p>
           <p className="mt-2 text-sm leading-relaxed" data-testid="result-conclusion">
-            {conclusionText(t, result, (kind) => t(CAUSE_LABEL_KEYS[kind]))}
+            {conclusionText(t, result, (kind, amountPaise) => conclusionCauseLabel(t, kind, amountPaise))}
           </p>
 
           <div className="mt-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">

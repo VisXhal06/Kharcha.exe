@@ -61,6 +61,8 @@ export function ListenPanel({
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioErrorKey, setAudioErrorKey] = useState<MessageKey | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [savingsChanged, setSavingsChanged] = useState(false);
+  const explainStateRef = useRef<ExplainState>("idle");
 
   const explainAbortRef = useRef<AbortController | null>(null);
   const speechAbortRef = useRef<AbortController | null>(null);
@@ -92,18 +94,28 @@ export function ListenPanel({
   }, []);
 
   useEffect(() => {
+    explainStateRef.current = explainState;
+  }, [explainState]);
+
+  useEffect(() => {
     if (firstSavingsRender.current) {
       firstSavingsRender.current = false;
       return;
     }
     explainAbortRef.current?.abort();
     revokeAudio();
+    if (explainStateRef.current === "ready") {
+      setSpeechToken(null);
+      setSavingsChanged(true);
+      return;
+    }
     setExplainState("idle");
     setText("");
     setSource(null);
     setSpeechToken(null);
     setExplainErrorKey("explainError");
     setIsFallback(false);
+    setSavingsChanged(false);
   }, [savingsKey]);
 
   useEffect(() => {
@@ -126,6 +138,7 @@ export function ListenPanel({
     setExplainState("loading");
     setExplainErrorKey("explainError");
     setIsFallback(false);
+    setSavingsChanged(false);
     setText("");
     try {
       const response = await requestExplain(
@@ -248,6 +261,16 @@ export function ListenPanel({
             <div className="explanation-slip" lang={language}>
               <p className="whitespace-pre-line">{text}</p>
             </div>
+            {savingsChanged ? (
+              <Alert tone="warning">
+                <p>{t("explainSavingsChanged")}</p>
+                <div className="mt-3">
+                  <Button small variant="secondary" onClick={handleExplain}>
+                    {t("explainRetry")}
+                  </Button>
+                </div>
+              </Alert>
+            ) : null}
 
             {speechToken ? (
               <div className="space-y-2 pt-0.5">

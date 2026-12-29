@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { makeT } from "../../lib/i18n";
 import { ALL_LANGUAGES, chooseLanguage, NEW_BILL, OLD_BILL, TINY_PNG } from "./helpers";
 
 // Made-up gas numbers, not a real tariff.
@@ -112,11 +113,11 @@ test("gas upload works in all 11 languages (UI labels and SCM, no kWh leakage)",
       }
     });
 
-    await page.goto("/");
+    const t = makeT(code, "gas");
     await chooseLanguage(page, code);
-    await page.getByRole("button", { name: "Upload my gas bills" }).click();
-    await expect(page.getByRole("heading", { name: "Add two gas bills from the same connection" })).toBeVisible();
-    await expect(page.locator("main")).not.toContainText(/kWh|electricity/i);
+    await page.getByRole("button", { name: t("gasUpload") }).click();
+    await expect(page.getByRole("heading", { name: t("uploadTitle") })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/\bkwh\b|electricity/i);
 
     const fileInputs = page.locator('input[type="file"]');
     await fileInputs.nth(0).setInputFiles({ name: "old.png", mimeType: "image/png", buffer: TINY_PNG });
@@ -125,12 +126,12 @@ test("gas upload works in all 11 languages (UI labels and SCM, no kWh leakage)",
       mimeType: "application/pdf",
       buffer: Buffer.from("%PDF-1.4 synthetic sample"),
     });
-    await expect(page.getByText("Bill read. Check the numbers next.")).toHaveCount(2, { timeout: 20_000 });
+    await expect(page.getByText(t("billReady"))).toHaveCount(2, { timeout: 20_000 });
     expect(uploadBodies.every((body) => /name="utility"[\s\S]*?\ngas\b/m.test(body))).toBe(true);
 
-    await page.getByRole("button", { name: "Continue to confirm numbers" }).click();
-    await expect(page.getByLabel("Gas used (SCM)")).toHaveCount(2);
-    await expect(page.locator("main")).not.toContainText(/kWh|electricity/i);
+    await page.getByRole("button", { name: t("continueToConfirm") }).click();
+    await expect(page.getByLabel(t("fieldUnits"))).toHaveCount(2);
+    await expect(page.locator("main")).not.toContainText(/\bkwh\b|electricity/i);
 
     // Clean up routes for next iteration.
     await page.unroute("**/api/bills");

@@ -52,11 +52,11 @@ export function Alert({
     <div
       role={tone === "error" ? "alert" : "status"}
       className={cn(
-        "rounded-xl border px-3 py-2.5 text-sm",
-        tone === "error" && "border-red-300 bg-red-50 text-red-900",
-        tone === "warning" && "border-amber-300 bg-amber-50 text-amber-950",
-        tone === "info" && "border-teal-200 bg-teal-50 text-teal-950",
-        tone === "success" && "border-emerald-300 bg-emerald-50 text-emerald-950",
+        "alert",
+        tone === "error" && "alert-error",
+        tone === "warning" && "alert-warning",
+        tone === "info" && "alert-info",
+        tone === "success" && "alert-success",
         className,
       )}
     >

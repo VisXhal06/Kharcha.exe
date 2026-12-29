@@ -23,6 +23,12 @@ for (const viewport of VIEWPORTS) {
     await expect(page.getByRole("heading", { name: "See why your electricity bill changed" })).toBeVisible();
     const homeOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(homeOverflow).toBe(false);
+    if (viewport.name === "360") {
+      const clipped = await page.locator("nav[aria-label='Progress'] .step-chip span:last-child").evaluateAll((labels) =>
+        labels.some((label) => label.scrollWidth > label.clientWidth + 1),
+      );
+      expect(clipped).toBe(false);
+    }
     await page.screenshot({ path: path.join(OUT_DIR, `${viewport.name}-home.png`), fullPage: true });
 
     await page.getByRole("button", { name: "Try the sample bills" }).click();
