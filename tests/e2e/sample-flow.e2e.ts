@@ -23,6 +23,9 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
 
   await page.getByRole("button", { name: /English/ }).click();
   await expect(page.getByRole("heading", { name: "See why your electricity bill changed" })).toBeVisible();
+  await expect(page.getByText("Add bills")).toBeVisible();
+  await expect(page.getByText("Check numbers")).toBeVisible();
+  await expect(page.getByText("Why it changed")).toBeVisible();
   await expect(page.getByText("Two made-up bills. No login, no key and no API call.")).toBeVisible();
   await expect(page.locator('img[alt*="Synthetic sample electricity bill 1"]')).toBeVisible();
   await expect(page.locator('img[alt*="Synthetic sample electricity bill 2"]')).toBeVisible();

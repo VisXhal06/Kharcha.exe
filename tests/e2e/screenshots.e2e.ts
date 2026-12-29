@@ -55,14 +55,18 @@ for (const viewport of VIEWPORTS) {
 test("Gujarati and Hindi screens show translation review notice", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto("/");
-  await expect(page.getByText("Needs review by a speaker")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: /English/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /ગુજરાતી/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /தமிழ்/ })).toBeVisible();
+  await expect(page.getByText("Needs review by a speaker")).toHaveCount(0);
+  await expect(page.getByText("Translations other than English need review by a speaker before release.")).toBeVisible();
   await page.getByRole("button", { name: /ગુજરાતી/ }).click();
   await expect(page.getByRole("heading", { name: "તમારું વીજળીનું બિલ કેમ બદલાયું તે જુઓ" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "gu-IN");
-  await expect(page.getByText("ગુજરાતી અને હિન્દી અનુવાદની ભાષા જાણકાર દ્વારા સમીક્ષા બાકી છે.")).toBeVisible();
+  await expect(page.getByText("અંગ્રેજી સિવાયના બધા અનુવાદોની ભાષા જાણકાર દ્વારા સમીક્ષા બાકી છે.")).toBeVisible();
   await page.goto("/");
   await page.getByRole("button", { name: /हिंदी/ }).click();
   await expect(page.getByRole("heading", { name: "देखें आपका बिजली बिल क्यों बदला" })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "hi-IN");
-  await expect(page.getByText("गुजराती और हिंदी अनुवादों की भाषा विशेषज्ञ से समीक्षा बाकी है।")).toBeVisible();
+  await expect(page.getByText("अंग्रेज़ी के अलावा सभी अनुवादों की भाषा विशेषज्ञ से समीक्षा बाकी है।")).toBeVisible();
 });
