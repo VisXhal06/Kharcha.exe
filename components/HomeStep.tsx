@@ -22,15 +22,13 @@ export function HomeStep({
       <header className="pt-1">
         <h1 className="display-title hero-title max-w-[15ch]">{t("homeTitle")}</h1>
         <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[color:var(--muted)]">{t("homeSubtitle")}</p>
+        <p className="mt-2 max-w-[46ch] text-sm font-semibold leading-relaxed text-[color:var(--ink)]">{t("homeLead")}</p>
       </header>
 
       <section className="card overflow-hidden" aria-labelledby="sample-heading">
         <div className="sample-sheet-head">
           <div className="flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
-              <span className="index-tab" aria-hidden="true">
-                01
-              </span>
               <h2 id="sample-heading" className="display-title text-[1.55rem] font-bold leading-none">
                 {t("trySample")}
               </h2>
@@ -81,9 +79,6 @@ export function HomeStep({
       <section className="card ledger-panel">
         <div className="ledger-item" role="group" aria-labelledby="upload-heading">
           <div className="flex items-start gap-3">
-            <span className="index-tab index-tab-teal mt-0.5" aria-hidden="true">
-              02
-            </span>
             <div className="min-w-0 flex-1">
               <h2 id="upload-heading" className="display-title text-[1.4rem] font-bold leading-tight">
                 {t("addBills")}
@@ -99,9 +94,6 @@ export function HomeStep({
 
         <div className="ledger-item" role="group" aria-labelledby="gas-heading">
           <div className="flex items-start gap-3">
-            <span className="index-tab index-tab-teal mt-0.5" aria-hidden="true">
-              03
-            </span>
             <div className="min-w-0 flex-1">
               <h2 id="gas-heading" className="display-title text-[1.4rem] font-bold leading-tight">
                 {t("gasBills")}

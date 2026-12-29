@@ -7,6 +7,9 @@ async function openTypedConfirm(page: Page) {
   await page.getByRole("button", { name: "Add my two bills" }).click();
   await page.getByRole("button", { name: "Type the numbers instead" }).click();
   await expect(page.getByRole("heading", { name: "Check every number" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Period and use" })).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: "Charges", exact: true })).toHaveCount(2);
+  await expect(page.locator("input[id^='old-'], input[id^='new-']")).toHaveCount(24);
 }
 
 test("typed entry accepts negative fuel but keeps credits non-negative", async ({ page }) => {

@@ -23,6 +23,10 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
 
   await page.getByRole("button", { name: /English/ }).click();
   await expect(page.getByRole("heading", { name: "See why your electricity bill changed" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try the sample bills" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add my two bills" })).toBeVisible();
+  await expect(page.getByText("01")).toHaveCount(0);
+  await expect(page.getByText("Start with the sample, or add two bills from the same connection.")).toBeVisible();
   await expect(page.getByText("Add bills")).toBeVisible();
   await expect(page.getByText("Check numbers")).toBeVisible();
   await expect(page.getByText("Why it changed")).toBeVisible();
@@ -31,6 +35,7 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
   await expect(page.locator('img[alt*="Synthetic sample electricity bill 2"]')).toBeVisible();
 
   await openSampleConfirm(page);
+  await expect(page.getByRole("heading", { name: "Check every number" })).toBeVisible();
   expect(apiRequests).toEqual([]);
 
   // Sample confirm is a compact summary with Compare near the top and an Edit numbers button.
