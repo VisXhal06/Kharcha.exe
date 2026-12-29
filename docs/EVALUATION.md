@@ -19,6 +19,7 @@ These are clean images made from our own sample files, so they say nothing about
 | 26 Dec 2026, late | gas bills added | 130 / 130 | Browser tests: 19 / 19, Sarvam mocked. |
 | 27 Dec 2026 | 45dcf3d | 155 / 155 | Voice questions: unit and API tests use mocks. Browser tests: 21 / 21, also mocked. Live `/api/ask` and `/api/speech` on synthetic sample data (see below); not a real bill or phone. |
 | 27 Dec 2026 | 11 languages + gas upload | 227 / 227 | All unit and API tests across 10 files, Sarvam mocked. Includes 11-language explanation, gas upload utility validation, speech personas for all 11 languages, and i18n draft generator mocked tests. Lint: 0 errors. Typecheck: 0 errors. Build: success. |
+| 29 Dec 2026 | feat/simpler-steps | 229 / 229 | Simpler steps, result conclusion, and listen-before-savings. Unit and API tests across 11 files, Sarvam mocked. Browser tests: 23 / 23, also mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. |
 
 ## 3. Explanation and speech
 | Language | Script | Dictionary status | TTS persona | Checked by a speaker |

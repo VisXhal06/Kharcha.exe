@@ -178,12 +178,6 @@ export function ResultStep({
         </div>
       </Card>
 
-      {utility === "gas" ? (
-        <Alert tone="info">{t("gasLimitNote")}</Alert>
-      ) : (
-        <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
-      )}
-
       <ListenPanel
         t={t}
         language={language}
@@ -193,6 +187,12 @@ export function ResultStep({
         newBill={newBill}
         savings={savingsInput}
       />
+
+      {utility === "gas" ? (
+        <Alert tone="info">{t("gasLimitNote")}</Alert>
+      ) : (
+        <SavingsPlanner t={t} newBill={newBill} onSavingsChange={setSavingsInput} />
+      )}
 
       <VoiceQuestion
         t={t}

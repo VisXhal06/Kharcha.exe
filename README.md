@@ -13,8 +13,8 @@ Kharcha.exe compares two bills from the same connection and explains what change
 2. Add two bills from the same connection, as PDF or photo, or type the numbers. For piped gas, choose "Upload my gas bills" or "Compare my gas bills".
 3. Check and correct every number. Gas is read in SCM, electricity in kWh.
 4. See the change split into a longer billing period, higher daily use, a different average cost per unit, and other charges.
-5. Pick an appliance to estimate what fewer hours a day could save (electricity only; no gas savings tip yet).
-6. Read or listen to the answer.
+5. Read or listen to the answer.
+6. Pick an appliance to estimate what fewer hours a day could save (electricity only; no gas savings tip yet).
 7. Ask about the bill by voice, or tap one of four questions, and hear a short answer.
 
 AI reads the bill and words the explanation. Plain code does every calculation.

@@ -84,6 +84,14 @@ test("sample flow works without API calls, edits, confirms, shows causes, saving
   await expect(page.getByTestId("result-conclusion")).toHaveText(
     "Conclusion: current charges went up by ₹613.50. The biggest cause was Higher daily use.",
   );
+  const order = await page.locator("main").evaluate((main) => {
+    const ids = ["result-conclusion", "causes", "listen-panel", "savings-planner", "voice-question"];
+    return ids.map((id) => {
+      const node = id === "causes" ? main.querySelector('[data-testid="causes"]') : main.querySelector(`[data-testid="${id}"]`);
+      return node ? Array.from(main.querySelectorAll("*")).indexOf(node) : -1;
+    });
+  });
+  expect(order.every((value, index) => value >= 0 && (index === 0 || value > order[index - 1]))).toBe(true);
   await expect(page.getByText("Current charges went up by ₹613.50", { exact: true })).toBeVisible();
   const kinds = await page
     .locator('[data-testid="causes"] li')

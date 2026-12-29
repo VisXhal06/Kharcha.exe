@@ -200,8 +200,9 @@ export function ListenPanel({
 
   return (
     <Card>
-      <h2 className="display-title text-2xl font-bold">{t("explainTitle")}</h2>
-      <p className="mt-1 text-sm text-[#57534e]">{t("explainSubtitle")}</p>
+      <div data-testid="listen-panel">
+      <h2 className="display-title text-[1.55rem] font-bold leading-tight">{t("explainTitle")}</h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-[color:var(--muted)]">{t("explainSubtitle")}</p>
 
       <div className="mt-4 space-y-3">
         {explainState === "idle" ? (
@@ -211,7 +212,7 @@ export function ListenPanel({
         ) : null}
 
         {explainState === "loading" ? (
-          <div className="rounded-xl border border-[#e2d6c0] bg-[#fffdf7] p-4">
+          <div className="rounded-[12px] border border-dashed border-[color:var(--line-strong)] bg-[color:var(--sheet-soft)] p-4 text-[color:var(--muted)]">
             <Spinner label={t("explainLoading")} />
           </div>
         ) : null}
@@ -244,15 +245,12 @@ export function ListenPanel({
                 {source === "model" ? t("sourceModel") : t("sourceTemplate")}
               </span>
             )}
-            <div
-              className="rounded-xl border border-[#e2d6c0] bg-[#fffdf7] p-4 text-base leading-relaxed"
-              lang={language}
-            >
+            <div className="explanation-slip" lang={language}>
               <p className="whitespace-pre-line">{text}</p>
             </div>
 
             {speechToken ? (
-              <div className="space-y-2">
+              <div className="space-y-2 pt-0.5">
                 <Button
                   variant="primary"
                   block
@@ -266,12 +264,12 @@ export function ListenPanel({
                       ? t("listenRetry")
                       : t("listenButton")}
                 </Button>
-                <p className="text-center text-xs text-[#57534e]">{t("listenHint")}</p>
+                <p className="text-center text-xs leading-relaxed text-[color:var(--muted)]">{t("listenHint")}</p>
               </div>
             ) : null}
 
             {audioState === "loading" ? (
-              <div className="text-sm text-[#57534e]">
+              <div className="text-sm text-[color:var(--muted)]">
                 <Spinner label={t("listenLoading")} />
               </div>
             ) : null}
@@ -279,13 +277,13 @@ export function ListenPanel({
             {audioErrorKey ? <Alert tone="error">{t(audioErrorKey)}</Alert> : null}
 
             {audioUrl ? (
-              <div className="space-y-1">
+              <div className="space-y-1.5 rounded-[12px] border border-[color:var(--line)] bg-[color:var(--sheet-soft)] p-2.5">
                 <audio
                   ref={audioRef}
                   controls
                   src={audioUrl}
                   aria-label={t("audioLabel")}
-                  className="w-full"
+                  className="audio-player"
                   onPlay={() => setIsPlaying(true)}
                   onPause={() => setIsPlaying(false)}
                   onEnded={() => setIsPlaying(false)}
@@ -295,7 +293,7 @@ export function ListenPanel({
                   }}
                 />
                 {isPlaying ? (
-                  <p className="text-xs text-[#57534e]" role="status">
+                  <p className="px-1 text-xs text-[color:var(--muted)]" role="status">
                     {t("listenPlaying")}
                   </p>
                 ) : null}
@@ -303,6 +301,7 @@ export function ListenPanel({
             ) : null}
           </div>
         ) : null}
+      </div>
       </div>
     </Card>
   );
