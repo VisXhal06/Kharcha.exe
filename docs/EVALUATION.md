@@ -21,6 +21,10 @@ These are clean images made from our own sample files, so they say nothing about
 | 27 Dec 2026 | 11 languages + gas upload | 227 / 227 | All unit and API tests across 10 files, Sarvam mocked. Includes 11-language explanation, gas upload utility validation, speech personas for all 11 languages, and i18n draft generator mocked tests. Lint: 0 errors. Typecheck: 0 errors. Build: success. |
 | 29 Dec 2026 | feat/simpler-steps | 229 / 229 | Simpler steps, falling-bill conclusion labels, phone step names, and listen-before-savings. Unit and API tests across 11 files, Sarvam mocked. Browser tests: 24 / 24, also mocked. An earlier full browser run had 23 pass and 1 timeout in the 11-language gas upload; a later full run passed 24 / 24. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. |
 | 29 Dec 2026 | feat/simpler-steps UI pass | 229 / 229 | Compact 11-language grid, sample action above the fold, quieter canvas and sheets. Unit and API tests across 11 files, Sarvam mocked. Browser tests: 24 / 24, also mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. |
+| 29 Dec 2026 | feat/sarvam-products, uncommitted | 236 / 236 | Extra Sarvam products on confirm and result. Unit and API tests across 12 files, Sarvam mocked. Sample and gas Playwright: 8 / 8. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. Live sample checks on the local app: Mayura translate, Gemma family note, and Managed Agents helper each returned HTTP 200. The helper reply used the sample amounts ₹613.50, ₹434.00, ₹139.50, ₹40.00 and ₹292.50. Dubbing, Parse, Dictate fallback and Voice Agents were not live-tested. Voice Agents stayed unconfigured because org, workspace and app IDs were not set. |
+| 29 Dec 2026 | feat/sarvam-products, uncommitted, collapsed extra tools | 236 / 236 | Extra tools collapsed and lazy-loaded, Parse reuse of uploaded files, and drafted extra-tool strings. Unit and API tests across 12 files, Sarvam mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. The Playwright suite was not re-run in this check. Network measurement is in section 5. |
+| 29 Dec 2026 | feat/sarvam-products, uncommitted, review fixes | 294 / 294 | Unit and API tests across 12 files, Sarvam mocked. Sample, Parse reuse and extra-tools Playwright: 11 / 11, mocked. The rest of the browser suite was not run. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. One live English family note on synthetic bills through the local app: HTTP 200 in 1.2 seconds, source `model`. The reworked helper and dubbing were not live-tested. Voice Agents was removed. |
+| 29 Dec 2026 | feat/sarvam-products, uncommitted, closeout | 294 / 294 | Unit and API tests across 12 files, Sarvam mocked. Full Playwright: 29 / 29, mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. Local sample Explain in the browser returned HTTP 429 in 436 ms; the saved sample explanation appeared and Listen stayed hidden. Extra tools stayed collapsed until the disclosure tap. After opening, the family note was shown; translate and dub stayed hidden because there was no speech token; the helper stayed hidden. Dubbing was not started. |
 
 ## 3. Explanation and speech
 | Language | Script | Dictionary status | TTS persona | Checked by a speaker |
@@ -39,6 +43,10 @@ These are clean images made from our own sample files, so they say nothing about
 
 All 11 languages: unit/API tests pass with mocked Sarvam. Explanation grounding and script validation tested for all 11 languages. No fluent speaker has checked any non-English wording yet.
 
+Extra-tool and Parse strings, 29 Dec 2026: 33 keys (`extraToolsTitle` through `parseClear`) were drafted with Sarvam Translate (`sarvam-translate:v1`, `mode: "formal"`) for each of 8 languages (Bengali, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu), 264 values in all. The drafting run reported 40 Translate requests, all HTTP 200, and 0 English fallbacks. Seven languages used 1 request each. Odia used 33, because its batch came back with the wrong number of parts and its 32 unique strings were then translated one at a time. These counts come from that run and were not replayed. The output was kept as returned. All eight dictionaries remain `needs-review-by-speaker`, and no speaker has checked these drafts. Known draft issues include the translation-target label losing "into" (the Odia draft says only "Translate"), bracketed English glosses in Bengali, and a Tamil word for "bill" that means fee or charge.
+
+Disclosure strings, 29 Dec 2026: `parseHint` (reworded) and `coworkPrivacy` (new) were written by hand for English, Hindi and Gujarati and drafted for the other 8 languages with Sarvam Translate. Two rounds of 8 requests were made, 16 in all, every one HTTP 200, with 0 English fallbacks. The first round was discarded because several drafts treated "Sarvam" as a person. The second round used "Sarvam AI" in the source and was kept as returned. No speaker has checked it.
+
 Live calls at commit 91ede82, one pair of synthetic bills, half with a savings estimate. Replies took about 1 second. "Numbers all correct" means every number matched a calculated value for that bill pair.
 
 Speech: one live clip per language returned playable WAV data in 9 to 14 seconds when three requests were sent together. Sent one at a time, four clips took 1.7 to 3.7 seconds each. Later the same evening, one Gujarati clip made through the app took 19.0 seconds and was 20.9 seconds long. No fluent speaker has checked them yet.
@@ -56,6 +64,69 @@ Get consent first. No names.
 
 | Person | Device | Finished without help | Minutes | What confused them |
 |---|---|---|---|---|
+
+## 5. Sample result network calls, 29 Dec 2026
+Local `next dev` on port 3100, synthetic sample bills, on the result screen after Explain and before any extra-tool click. Budget: 0 calls to `/api/voice-agent` and no download of `@sarvam/voice-agents-sdk`.
+
+| Measure | Before (extra tools open by default) | After (extra tools collapsed and lazy-loaded) |
+|---|---|---|
+| Extra tools after Explain | Open | Closed, behind one button |
+| `GET /api/voice-agent` calls | 2 | 0 |
+| Voice Agents SDK loader (570 bytes) | Downloaded on first page load | Not downloaded |
+| Voice Agents SDK body | Not downloaded (179,750 bytes) | Not downloaded (179,758 bytes) |
+| `/api/` calls on sample confirm | 0 | 0 |
+
+The budget was met, so the change was kept and `components/ExtraTools.tsx` needed no further edit. The before figures were recorded earlier the same day, ahead of the change.
+
+The after measurement used headless Chromium at 1280 x 720 in English, in a fresh browser session per run. It counted every request from first page load until at least 5 seconds after the explanation appeared, and searched every downloaded script for SDK module IDs. Two scripts on first load name the SDK loader's file in a list of chunks, without containing the loader or the SDK.
+
+- Live run: 0 `/api/` calls before Explain. One live `POST /api/explain` returned HTTP 200 with source `model` in 2.4 seconds in the browser (1,963 ms in the server log). Listen was visible and extra tools stayed closed. An earlier live `POST /api/explain` on the same server that day returned HTTP 502 in 25 ms. Its cause was not investigated.
+- Two mocked runs, one with HTTP 200 and one with HTTP 502 `provider_error`, gave the same counts. The mocked 502 showed the saved sample explanation, with no Listen button.
+- After the counts were taken, opening extra tools in each run made 2 `GET /api/voice-agent` calls and downloaded the 27,930-byte extra-tools script and the 570-byte SDK loader. The live config reply was `configured: false`, and no Voice Agents button or missing-config alert appeared. The SDK body was not downloaded.
+
+This was measured only on the local dev server. The production build and the deployed site were not measured.
+
+After Voice Agents was removed, the same local sample path was measured again on 29 Dec 2026. In 12 runs, sample confirm made 0 `/api/` calls. After Explain, ExtraTools stayed unmounted. `/api/voice-agent` returned 404. No Voice Agents SDK request appeared. One live Explain in that measurement returned HTTP 200 with source `model` in 911 ms. Opening extra tools downloaded a 24,776-byte ExtraTools script and made 2 `GET /api/cowork` calls; the helper stayed hidden because `configured` was false. Translate, dub and the family note were shown. Parse was absent on the sample path. A later controller browser check on the same server got HTTP 429 from Explain and the saved sample fallback, so Listen, translate and dub were hidden on that run.
+
+Checks on the same working tree, all exit code 0:
+
+```
+> npm run lint
+✖ 2 problems (0 errors, 2 warnings)
+
+> npm run typecheck
+> tsc --noEmit
+
+> npm test
+ Test Files  12 passed (12)
+      Tests  294 passed (294)
+   Duration  28.14s
+
+> npm run build
+▲ Next.js 16.5.1 (Turbopack)
+✓ Compiled successfully in 3.6s
+✓ Generating static pages using 15 workers (13/13) in 557ms
+```
+
+Checks on the same working tree, all exit code 0:
+
+```
+> npm run lint
+✖ 2 problems (0 errors, 2 warnings)
+
+> npm run typecheck
+> tsc --noEmit
+
+> npm test
+ Test Files  12 passed (12)
+      Tests  236 passed (236)
+   Duration  23.08s
+
+> npm run build
+▲ Next.js 16.5.1 (Turbopack)
+✓ Compiled successfully in 7.7s
+✓ Generating static pages using 15 workers (14/14) in 1594ms
+```
 
 ## Known failures
 - Open: one live Hindi gas reply had correct numbers but an odd last sentence, telling the user to pay the bill for 62 days. Our checks do not catch wording like this.
