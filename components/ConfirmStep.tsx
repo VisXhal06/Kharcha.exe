@@ -143,14 +143,12 @@ export function ConfirmStep({
 
   return (
     <form className="space-y-4 sm:space-y-5" onSubmit={handleSubmit} noValidate>
-      <header className="pt-0.5">
+      <header className="page-head">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="display-title page-title max-w-[16ch]">{t("confirmTitle")}</h1>
+          <h1 className="display-title page-title">{t("confirmTitle")}</h1>
           {isSample ? <SampleBadge label={t("sampleBadge")} /> : null}
         </div>
-        <p className="mt-2.5 max-w-[48ch] text-sm leading-relaxed text-[color:var(--muted)] sm:text-base">
-          {t("confirmSubtitle")}
-        </p>
+        <p className="page-lead">{t("confirmSubtitle")}</p>
       </header>
 
       {isSample ? <Alert tone="info">{t("sampleConfirmBanner")}</Alert> : (

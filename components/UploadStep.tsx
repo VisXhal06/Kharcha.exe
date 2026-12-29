@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useId, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import type { BillFields, Evidence, Utility } from "@/lib/contracts";
 import type { TFunction } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n";
@@ -34,6 +34,7 @@ function UploadSlot({
   onReady,
   onClear,
   onTrySample,
+  hidden = false,
 }: {
   mark: string;
   title: string;
@@ -42,6 +43,7 @@ function UploadSlot({
   onReady: (bill: ReadyBill) => void;
   onClear: () => void;
   onTrySample: () => void;
+  hidden?: boolean;
 }) {
   const inputId = useId();
   const hintId = `${inputId}-hint`;
@@ -125,13 +127,13 @@ function UploadSlot({
     status === "preparing" ? t("compressing") : status === "uploading" ? t("uploading") : t("reading");
 
   return (
-    <Card className={status === "error" ? "!border-[color:var(--danger-line)]" : undefined}>
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2.5">
+    <Card hidden={hidden} className={status === "error" ? "!border-[color:var(--danger-line)]" : undefined}>
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span className="index-tab" aria-hidden="true">
             {mark}
           </span>
-          <h2 className="display-title text-[1.45rem] font-bold leading-none">{title}</h2>
+          <h2 className="display-title min-w-0 text-[1.35rem] font-bold leading-tight sm:text-[1.45rem]">{title}</h2>
         </div>
         {status === "ready" ? (
           <span className="ready-mark" aria-hidden="true">
@@ -224,23 +226,65 @@ export function UploadStep({
 }) {
   const [oldBill, setOldBill] = useState<ReadyBill | null>(null);
   const [newBill, setNewBill] = useState<ReadyBill | null>(null);
+  const [slot, setSlot] = useState<"old" | "new">("old");
+
+  function chooseSlot(next: "old" | "new") {
+    setSlot(next);
+  }
+
+  function handlePickerKey(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "ArrowUp" && event.key !== "ArrowDown") {
+      return;
+    }
+    event.preventDefault();
+    setSlot((current) => (current === "old" ? "new" : "old"));
+  }
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <header className="pt-1">
-        <h1 className="display-title page-title max-w-[16ch]">{t("uploadTitle")}</h1>
-        <p className="mt-3.5 max-w-[46ch] text-base leading-relaxed text-[color:var(--muted)]">
-          {t("uploadSubtitle")}
-        </p>
+    <div className="upload-stack">
+      <header className="page-head">
+        <h1 className="display-title page-title">{t("uploadTitle")}</h1>
+        <p className="page-lead">{t("uploadSubtitle")}</p>
       </header>
 
       <Alert tone="info">{t("uploadPrivacyNote")}</Alert>
+
+      <div className="card bill-picker p-4 sm:p-5">
+        <p id="which-bill" className="text-sm font-semibold text-[color:var(--ink)]">
+          {t("whichBill")}
+        </p>
+        <div className="bill-choice-row" role="radiogroup" aria-labelledby="which-bill" onKeyDown={handlePickerKey}>
+          <button
+            type="button"
+            role="radio"
+            className="bill-choice"
+            aria-checked={slot === "old"}
+            tabIndex={slot === "old" ? 0 : -1}
+            onClick={() => chooseSlot("old")}
+          >
+            <span className="bill-choice-label">{t("oldBillLabel")}</span>
+            <span className="bill-choice-status">{oldBill ? t("billAdded") : t("billNotAdded")}</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            className="bill-choice"
+            aria-checked={slot === "new"}
+            tabIndex={slot === "new" ? 0 : -1}
+            onClick={() => chooseSlot("new")}
+          >
+            <span className="bill-choice-label">{t("newBillLabel")}</span>
+            <span className="bill-choice-status">{newBill ? t("billAdded") : t("billNotAdded")}</span>
+          </button>
+        </div>
+      </div>
 
       <UploadSlot
         mark="01"
         title={t("oldBillLabel")}
         t={t}
         utility={utility}
+        hidden={slot !== "old"}
         onReady={setOldBill}
         onClear={() => setOldBill(null)}
         onTrySample={onTrySample}
@@ -250,6 +294,7 @@ export function UploadStep({
         title={t("newBillLabel")}
         t={t}
         utility={utility}
+        hidden={slot !== "new"}
         onReady={setNewBill}
         onClear={() => setNewBill(null)}
         onTrySample={onTrySample}

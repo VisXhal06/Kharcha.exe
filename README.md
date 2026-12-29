@@ -8,7 +8,7 @@ Repo: https://github.com/VisXhal06/Kharcha.exe
 
 Kharcha.exe compares two bills from the same connection and explains what changed, by voice and text, in 11 Indian languages: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 29 Dec 2026: in development.** The full flow runs locally on synthetic sample bills, including 11 languages, piped-gas upload, voice questions and the shorter sample path. The live site is updated separately from GitHub. All non-English translations need review by a speaker before release. Reading real bills has not been tested.
+> **Status, 29 Dec 2026: in development.** The full flow runs locally on synthetic sample bills, including 11 languages, piped-gas upload, voice questions and the shorter sample path. Upload asks which bill to add, then takes one file at a time. Direct live checks of the Sarvam products in the table below succeeded on synthetic data; local paid app routes returned HTTP 429 after the Redis visitor cap. The live site is updated separately from GitHub. All non-English translations need review by a speaker before release. Reading real bills has not been tested.
 
 ## How it works
 1. Choose your language (11 options).
@@ -34,7 +34,7 @@ AI reads the bill and words the explanation. Plain code does every calculation. 
 | Prism | Pick which of the four bill questions was asked |
 | Mayura | Translate the signed explanation into another of the 11 languages |
 | Sarvam Translate | Draft the 8 extra language dictionaries at development time |
-| Content Studio Dubbing | Dub the spoken explanation into another language (not live-tested) |
+| Content Studio Dubbing | Dub the spoken explanation into another language |
 | Managed Agents | Optional bill helper for a typed follow-up, hidden unless `SARVAM_COWORK_AGENT_ID` is set |
 
 The comparison still uses two bills. Code calculates every amount. You confirm every extracted number.

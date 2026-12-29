@@ -71,14 +71,12 @@ export function ResultStep({
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="pt-0.5">
+      <header className="page-head">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="display-title page-title max-w-[16ch]">{t("resultTitle")}</h1>
+          <h1 className="display-title page-title">{t("resultTitle")}</h1>
           {isSample ? <SampleBadge label={t("sampleResultBanner")} /> : null}
         </div>
-        <p className="mt-2.5 max-w-[46ch] text-sm leading-relaxed text-[color:var(--muted)] sm:text-base">
-          {t("resultSubtitle")}
-        </p>
+        <p className="page-lead">{t("resultSubtitle")}</p>
       </header>
 
       <Card className={`result-statement p-0 ${directionClass}`}>

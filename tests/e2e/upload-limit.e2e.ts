@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { mockUploadReady, NEW_BILL, OLD_BILL, TINY_PNG } from "./helpers";
+import { expectBillReady, mockUploadReady, NEW_BILL, OLD_BILL, TINY_PNG, uploadBillFile, uploadTwoBills } from "./helpers";
 
 test("upload reads two bills, compresses a photo, highlights low-confidence and missing fields", async ({ page }) => {
   const uploadBodies: string[] = [];
@@ -26,16 +26,13 @@ test("upload reads two bills, compresses a photo, highlights low-confidence and 
   await expect(page.getByRole("heading", { name: "Add two bills from the same connection" })).toBeVisible();
   await expect(page.getByText(/Bills stay in your browser session/)).toBeVisible();
 
-  const fileInputs = page.locator('input[type="file"]');
-  await expect(fileInputs).toHaveCount(2);
-  await fileInputs.nth(0).setInputFiles({ name: "old.png", mimeType: "image/png", buffer: TINY_PNG });
-  await fileInputs.nth(1).setInputFiles({
-    name: "new.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4 synthetic sample"),
-  });
-
-  await expect(page.getByText("Bill read. Check the numbers next.")).toHaveCount(2, { timeout: 20_000 });
+  await expect(page.getByRole("radio", { name: /Older bill/ })).toBeVisible();
+  await expect(page.locator('input[type="file"]:visible')).toHaveCount(1);
+  await uploadTwoBills(
+    page,
+    { name: "old.png", mimeType: "image/png", buffer: TINY_PNG },
+    { name: "new.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic sample") },
+  );
   expect(uploadBodies).toHaveLength(2);
   expect(uploadBodies.some((body) => body.includes('filename="old.jpg"'))).toBe(true);
   expect(uploadBodies.some((body) => body.includes('filename="new.pdf"'))).toBe(true);
@@ -77,18 +74,11 @@ test("uploaded bills keep different connection keys through editing and are reje
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
   await page.getByRole("button", { name: "Add my two bills" }).click();
-  const fileInputs = page.locator('input[type="file"]');
-  await fileInputs.nth(0).setInputFiles({
-    name: "old.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4 synthetic old"),
-  });
-  await fileInputs.nth(1).setInputFiles({
-    name: "new.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4 synthetic new"),
-  });
-  await expect(page.getByText("Bill read. Check the numbers next.")).toHaveCount(2, { timeout: 20_000 });
+  await uploadTwoBills(
+    page,
+    { name: "old.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic old") },
+    { name: "new.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic new") },
+  );
   await page.getByRole("button", { name: "Continue to confirm numbers" }).click();
   await expect(page.getByRole("heading", { name: "Check every number" })).toBeVisible();
 
@@ -136,7 +126,7 @@ test("upload retries after a provider error", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
   await page.getByRole("button", { name: "Add my two bills" }).click();
-  await page.locator('input[type="file"]').nth(0).setInputFiles({
+  await uploadBillFile(page, "old", {
     name: "old.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 synthetic"),
@@ -144,7 +134,7 @@ test("upload retries after a provider error", async ({ page }) => {
   await expect(page.getByText("The bill reader is not responding right now. Try again or type the numbers instead.")).toBeVisible();
   await expect(page.getByText("Could not read this bill.").first()).toBeVisible();
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Bill read. Check the numbers next.")).toBeVisible();
+  await expectBillReady(page);
   expect(posts).toBe(2);
 });
 
@@ -161,7 +151,7 @@ test("upload limit-reached state offers the sample and typed entry", async ({ pa
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
   await page.getByRole("button", { name: "Add my two bills" }).click();
-  await page.locator('input[type="file"]').nth(0).setInputFiles({
+  await uploadBillFile(page, "old", {
     name: "old.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 synthetic"),
@@ -188,7 +178,7 @@ test("upload reads top-level password_protected ApiError and offers typed entry"
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
   await page.getByRole("button", { name: "Add my two bills" }).click();
-  await page.locator('input[type="file"]').nth(0).setInputFiles({
+  await uploadBillFile(page, "old", {
     name: "locked.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 encrypted"),
@@ -202,7 +192,7 @@ test("upload rejects unsupported files and shows the error state", async ({ page
   await page.goto("/");
   await page.getByRole("button", { name: /English/ }).click();
   await page.getByRole("button", { name: "Add my two bills" }).click();
-  await page.locator('input[type="file"]').nth(0).setInputFiles({
+  await uploadBillFile(page, "old", {
     name: "notes.txt",
     mimeType: "text/plain",
     buffer: Buffer.from("not a bill"),

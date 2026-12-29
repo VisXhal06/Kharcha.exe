@@ -50,6 +50,39 @@ export async function submitSampleToResult(page: Page) {
   await expect(page.getByRole("heading", { name: "Why it changed" })).toBeVisible();
 }
 
+export async function chooseBillSlot(page: Page, which: "old" | "new", labels = { old: "Older bill", new: "Newer bill" }) {
+  const radio = page.getByRole("radio", { name: new RegExp(labels[which]) });
+  await radio.click();
+  await expect(radio).toHaveAttribute("aria-checked", "true");
+}
+
+export async function uploadBillFile(
+  page: Page,
+  which: "old" | "new",
+  file: { name: string; mimeType: string; buffer: Buffer },
+  labels = { old: "Older bill", new: "Newer bill" },
+) {
+  await chooseBillSlot(page, which, labels);
+  await page.locator('input[type="file"]:visible').setInputFiles(file);
+}
+
+export async function expectBillReady(page: Page, readyText = "Bill read. Check the numbers next.") {
+  await expect(page.getByText(readyText, { exact: true }).filter({ visible: true })).toBeVisible({ timeout: 20_000 });
+}
+
+export async function uploadTwoBills(
+  page: Page,
+  oldFile: { name: string; mimeType: string; buffer: Buffer },
+  newFile: { name: string; mimeType: string; buffer: Buffer },
+  readyText = "Bill read. Check the numbers next.",
+  labels = { old: "Older bill", new: "Newer bill" },
+) {
+  await uploadBillFile(page, "old", oldFile, labels);
+  await expectBillReady(page, readyText);
+  await uploadBillFile(page, "new", newFile, labels);
+  await expectBillReady(page, readyText);
+}
+
 export async function fillBill(page: Page, prefix: "old" | "new", bill: BillFields) {
   const money = (paise: number | null) => (paise === null ? "" : (paise / 100).toFixed(2));
   await page.locator(`#${prefix}-periodStart`).fill(bill.periodStart ?? "");

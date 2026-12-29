@@ -12,17 +12,15 @@ export function LanguageStep({
 }) {
   return (
     <div className="app-shell py-5 sm:py-8">
-      <header className="mb-5 sm:mb-6">
+      <header className="page-head mb-5 sm:mb-6">
         <div className="masthead flex items-center gap-3 !pb-3">
           <p className="brand-mark">
             <span className="brand-dot" aria-hidden="true" />
             {t("appName")}
           </p>
         </div>
-        <h1 className="display-title page-title mt-5 max-w-[16ch]">{t("languageTitle")}</h1>
-        <p className="mt-2.5 max-w-[44ch] text-sm leading-relaxed text-[color:var(--muted)] sm:text-base">
-          {t("languageSubtitle")}
-        </p>
+        <h1 className="display-title page-title mt-5">{t("languageTitle")}</h1>
+        <p className="page-lead">{t("languageSubtitle")}</p>
       </header>
 
       <div role="group" aria-labelledby="language-heading">

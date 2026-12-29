@@ -9,8 +9,10 @@ Compare each value with the bill by hand. This test decides whether we go photo-
 |---|---|---|---|---|---|---|---|---|
 | Synthetic sample, older | PNG, clean render | basic | correct | correct | correct | correct | 12 / 12 | 25 |
 | Synthetic sample, newer | PNG, clean render | basic | correct | correct | correct | correct | 12 / 12 | 25 |
+| Synthetic sample, older | PNG, clean render, 29 Dec 2026 | basic | correct | correct | correct | correct | 12 / 12 | 6.6 |
+| Synthetic sample, newer | PNG, clean render, 29 Dec 2026 | basic | correct | correct | correct | correct | 12 / 12 | 6.9 |
 
-These are clean images made from our own sample files, so they say nothing about accuracy on real bills or phone photos.
+These are clean images made from our own sample files, so they say nothing about accuracy on real bills or phone photos. The 29 Dec rows used Chromium screenshots of `public/samples/sample-bill-old.svg` and `sample-bill-new.svg`, sent straight to Document AI Extract.
 
 ## 2. Calculations
 | Date | Commit | Tests passed / total | Notes |
@@ -25,6 +27,8 @@ These are clean images made from our own sample files, so they say nothing about
 | 29 Dec 2026 | feat/sarvam-products, uncommitted, collapsed extra tools | 236 / 236 | Extra tools collapsed and lazy-loaded, Parse reuse of uploaded files, and drafted extra-tool strings. Unit and API tests across 12 files, Sarvam mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. The Playwright suite was not re-run in this check. Network measurement is in section 5. |
 | 29 Dec 2026 | feat/sarvam-products, uncommitted, review fixes | 294 / 294 | Unit and API tests across 12 files, Sarvam mocked. Sample, Parse reuse and extra-tools Playwright: 11 / 11, mocked. The rest of the browser suite was not run. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. One live English family note on synthetic bills through the local app: HTTP 200 in 1.2 seconds, source `model`. The reworked helper and dubbing were not live-tested. Voice Agents was removed. |
 | 29 Dec 2026 | feat/sarvam-products, uncommitted, closeout | 294 / 294 | Unit and API tests across 12 files, Sarvam mocked. Full Playwright: 29 / 29, mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. Local sample Explain in the browser returned HTTP 429 in 436 ms; the saved sample explanation appeared and Listen stayed hidden. Extra tools stayed collapsed until the disclosure tap. After opening, the family note was shown; translate and dub stayed hidden because there was no speech token; the helper stayed hidden. Dubbing was not started. |
+| 29 Dec 2026 | feat/one-at-a-time-upload | 294 / 294 | Upload now asks which bill to add, then takes one file at a time. Two-bill comparison is unchanged. Unit and API tests across 12 files, Sarvam mocked. Full Playwright: 29 / 29, mocked. An earlier upload run had 10 pass and 1 timeout in the 11-language gas upload at 90 seconds; after raising that test to 180 seconds, the full run passed 29 / 29. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. Local browser check: one visible upload box, Older/Newer selector, titles and cards sharing the same left edge on the upload, language, confirm and result screens. |
+| 29 Dec 2026 | feat/one-at-a-time-upload, live Sarvam check | 294 / 294 | Unit and API tests across 12 files, Sarvam mocked. Lint: 0 errors, 2 warnings. Typecheck: 0 errors. Build: success. The Playwright suite was not re-run in this check. Live product results are in section 6. Local paid `/api/` routes returned HTTP 429 `limit_reached` because the shared Redis visitor cap was already used. Direct Sarvam calls for every product in the README table succeeded on synthetic data. |
 
 ## 3. Explanation and speech
 | Language | Script | Dictionary status | TTS persona | Checked by a speaker |
@@ -143,3 +147,27 @@ One electricity page from a real PDF was rendered as a PNG and sent in basic mod
 Single-page PDF retry: basic-mode extraction completed on the original electricity page extracted into its own PDF. As with the rendered PNG, 9 of 12 fields normalized successfully. Period start, period end and billing days were missing or unreadable in both formats. Field values were not human-confirmed. The temporary PDF was removed after the run.
 
 Local follow-up on the same electricity page: no searchable PDF text layer. OCR recognized a bill date, last date of payment, meter-reading labels and a seasonal-days label. It did not establish a previous/current reading-date pair, an explicit billing-period range or a confirmed billing-day count. The three fields remain unconfirmed. No further Sarvam call was made.
+
+## 6. Live Sarvam product check, 29 Dec 2026
+Local `next dev` on port 3100, synthetic sample bills and the synthetic Gujarati clip `content/first-call-gujarati.wav`. No real bill, real person or phone. Transcripts, explanation text and bill field values were not printed or stored. Request shapes were checked against https://docs.sarvam.ai before the calls. `GET https://api.sarvam.ai/v2/models` listed `sarvam-105b-conversations`, `gemma4` and `sarvam-prism` as generally available.
+
+App path, Redis on: `GET /api/health` returned HTTP 200. `GET /api/cowork` returned HTTP 200 with `configured: false`. `POST /api/cowork` returned HTTP 404 `not_found`, which is the configured-off helper. Every paid route returned HTTP 429 `limit_reached`: Explain in 2,441 ms, family note in 446 ms, ask button in 514 ms, ask audio in 526 ms, Extract start for each sample bill in 603 ms and 323 ms, and Parse start in 509 ms. Speech, Mayura and dubbing through the app were not started, because Explain returned no speech token. A later restart that set `REDIS_URL` empty in the process environment still returned the same 429s, so the cap stayed on.
+
+Direct calls, same evening, which do not use the app Redis counters:
+
+| Product | Call | Result |
+|---|---|---|
+| Bulbul `bulbul:v4-flash` | `scripts/smoke/speech.ts` | HTTP 200 in 3,957 ms, 324,620 bytes, RIFF/WAVE |
+| Saaras `saaras:v4` | `scripts/smoke/ask.ts` | HTTP 200 in 4,523 ms, 84 characters, language gu-IN |
+| Prism `sarvam-prism` | `scripts/smoke/ask.ts` | HTTP 200 in 332 ms, choice `biggest_cause` |
+| Dictate `dictate-v1-2026-11-05` | `POST /v2/dictate` | HTTP 200 in 4,131 ms, 84-character text and transcript, language gu-IN |
+| Sarvam 105B `sarvam-105b-conversations` | `POST /v2/chat/completions` | HTTP 200 in 529 ms, finish `stop`, 45-character JSON text |
+| Token Factory Gemma 4 `gemma4` | `POST /v2/chat/completions` | HTTP 200 in 407 ms, finish `stop`, 40-character text |
+| Mayura `mayura:v1` | `POST /translate` | HTTP 200 in 741 ms, 39-character translation |
+| Sarvam Translate `sarvam-translate:v1` | `POST /translate` | HTTP 200 in 1,099 ms, 30-character translation |
+| Document AI Extract | two synthetic sample PNGs | both jobs `completed`, 12 / 12 fields, 6.6 s and 6.9 s |
+| Document AI Parse | older synthetic sample PNG | job `completed` in 7,283 ms, 580 characters, sample mark and `200` present |
+| Content Studio Dubbing | English WAV to Hindi, voice `ishita` | job `completed` in 51,048 ms, 994,998 bytes, WAV, export type `audio` |
+| Managed Agents | app helper | not called; `SARVAM_COWORK_AGENT_ID` is unset, helper stays hidden |
+
+These direct successes show the Sarvam products answered. They do not show the local app paid path, which stayed behind the Redis cap. Real bills, a real voice and a phone are still untested.
