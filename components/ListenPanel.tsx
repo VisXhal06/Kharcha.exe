@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type { BillFields, Language, SavingsInput, Utility } from "@/lib/contracts";
 import type { MessageKey, TFunction } from "@/lib/i18n";
 import { requestExplain, requestSpeech } from "@/lib/client/api";
 import { RequestError, toRequestError } from "@/lib/client/errors";
 import { SAMPLE_NEW, SAMPLE_OLD, SAMPLE_SAVINGS_DEFAULT } from "@/lib/client/sample";
 import { Alert, Button, Card, Spinner } from "./ui";
+
+const ExtraTools = dynamic(() => import("./ExtraTools").then((mod) => mod.ExtraTools));
 
 type ExplainState = "idle" | "loading" | "ready" | "error";
 type AudioState = "idle" | "loading" | "ready" | "error";
@@ -62,6 +65,7 @@ export function ListenPanel({
   const [audioErrorKey, setAudioErrorKey] = useState<MessageKey | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [savingsChanged, setSavingsChanged] = useState(false);
+  const [extraToolsOpen, setExtraToolsOpen] = useState(false);
   const explainStateRef = useRef<ExplainState>("idle");
 
   const explainAbortRef = useRef<AbortController | null>(null);
@@ -116,6 +120,7 @@ export function ListenPanel({
     setExplainErrorKey("explainError");
     setIsFallback(false);
     setSavingsChanged(false);
+    setExtraToolsOpen(false);
   }, [savingsKey]);
 
   useEffect(() => {
@@ -139,6 +144,7 @@ export function ListenPanel({
     setExplainErrorKey("explainError");
     setIsFallback(false);
     setSavingsChanged(false);
+    setExtraToolsOpen(false);
     setText("");
     try {
       const response = await requestExplain(
@@ -322,6 +328,26 @@ export function ListenPanel({
                 ) : null}
               </div>
             ) : null}
+            {extraToolsOpen ? (
+              <ExtraTools
+                t={t}
+                language={language}
+                utility={utility}
+                oldBill={oldBill}
+                newBill={newBill}
+                savings={savings}
+                text={text}
+                speechToken={speechToken}
+              />
+            ) : (
+              <Button
+                small
+                variant="secondary"
+                onClick={() => setExtraToolsOpen(true)}
+              >
+                {t("extraToolsOpen")}
+              </Button>
+            )}
           </div>
         ) : null}
       </div>

@@ -12,6 +12,8 @@ import { ResultStep } from "./ResultStep";
 import { Button } from "./ui";
 
 type Step = "language" | "home" | "upload" | "confirm" | "result";
+// Uploaded files live in React state only.
+type BillFiles = { oldFile?: File; newFile?: File };
 
 const STEP_ORDER: Step[] = ["home", "upload", "confirm", "result"];
 const STEP_LABEL_KEYS: Record<Exclude<Step, "language">, MessageKey> = {
@@ -31,6 +33,7 @@ function CurrentStep({
   newBill,
   oldEvidence,
   newEvidence,
+  files,
   result,
   onTrySample,
   onAddBills,
@@ -51,6 +54,7 @@ function CurrentStep({
   newBill: BillFields | null;
   oldEvidence: EvidenceMap;
   newEvidence: EvidenceMap;
+  files: BillFiles;
   result: Extract<CompareResult, { ok: true }> | null;
   onTrySample: () => void;
   onAddBills: () => void;
@@ -58,7 +62,7 @@ function CurrentStep({
   onGasUpload: () => void;
   onUploadContinue: (oldBill: ReadyBill, newBill: ReadyBill) => void;
   onTypeInstead: (oldBill: ReadyBill | null, newBill: ReadyBill | null) => void;
-  onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>) => void;
+  onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>, swapped: boolean) => void;
   onEdit: () => void;
   onStartOver: () => void;
 }) {
@@ -77,6 +81,8 @@ function CurrentStep({
         newBill={newBill}
         oldEvidence={oldEvidence}
         newEvidence={newEvidence}
+        oldFile={files.oldFile}
+        newFile={files.newFile}
         onCompare={onCompare}
       />
     );
@@ -109,6 +115,7 @@ export function Flow() {
   const [newBill, setNewBill] = useState<BillFields | null>(null);
   const [oldEvidence, setOldEvidence] = useState<EvidenceMap>({});
   const [newEvidence, setNewEvidence] = useState<EvidenceMap>({});
+  const [files, setFiles] = useState<BillFiles>({});
   const [result, setResult] = useState<Extract<CompareResult, { ok: true }> | null>(null);
   const mainRef = useRef<HTMLElement | null>(null);
   const firstRenderRef = useRef(true);
@@ -146,6 +153,7 @@ export function Flow() {
     setNewBill(SAMPLE_NEW);
     setOldEvidence({});
     setNewEvidence({});
+    setFiles({});
     setResult(null);
     setStep("confirm");
   }, []);
@@ -157,6 +165,7 @@ export function Flow() {
     setNewBill(null);
     setOldEvidence({});
     setNewEvidence({});
+    setFiles({});
     setResult(null);
     setStep("upload");
   }, []);
@@ -168,6 +177,7 @@ export function Flow() {
     setNewBill(null);
     setOldEvidence({});
     setNewEvidence({});
+    setFiles({});
     setResult(null);
     setStep("confirm");
   }, []);
@@ -179,6 +189,7 @@ export function Flow() {
     setNewBill(null);
     setOldEvidence({});
     setNewEvidence({});
+    setFiles({});
     setResult(null);
     setStep("upload");
   }, []);
@@ -189,6 +200,7 @@ export function Flow() {
     setNewBill(newData.fields);
     setOldEvidence(oldData.evidence);
     setNewEvidence(newData.evidence);
+    setFiles({ oldFile: oldData.file, newFile: newData.file });
     setResult(null);
     setStep("confirm");
   }, []);
@@ -199,18 +211,24 @@ export function Flow() {
     setNewBill(newData?.fields ?? null);
     setOldEvidence(oldData?.evidence ?? {});
     setNewEvidence(newData?.evidence ?? {});
+    setFiles({});
     setResult(null);
     setStep("confirm");
   }, []);
 
   const handleCompare = useCallback(
-    (nextOld: BillFields, nextNew: BillFields, nextResult: Extract<CompareResult, { ok: true }>) => {
+    (nextOld: BillFields, nextNew: BillFields, nextResult: Extract<CompareResult, { ok: true }>, swapped: boolean) => {
       setOldBill(nextOld);
       setNewBill(nextNew);
+      if (swapped) {
+        setFiles((previous) => ({ oldFile: previous.newFile, newFile: previous.oldFile }));
+        setOldEvidence(newEvidence);
+        setNewEvidence(oldEvidence);
+      }
       setResult(nextResult);
       setStep("result");
     },
-    [],
+    [oldEvidence, newEvidence],
   );
 
   const handleEdit = useCallback(() => setStep("confirm"), []);
@@ -221,6 +239,7 @@ export function Flow() {
     setNewBill(null);
     setOldEvidence({});
     setNewEvidence({});
+    setFiles({});
     setResult(null);
     setUtility("electricity");
     setStep("home");
@@ -229,7 +248,10 @@ export function Flow() {
   const handleBack = () => {
     if (step === "upload") handleStartOver();
     else if (step === "confirm" && utility === "gas") handleStartOver();
-    else if (step === "confirm") setStep(isSample ? "home" : "upload");
+    else if (step === "confirm") {
+      setFiles({});
+      setStep(isSample ? "home" : "upload");
+    }
     else if (step === "result") setStep("confirm");
     else if (step === "language" && language) setStep(previousStepRef.current);
   };
@@ -297,6 +319,7 @@ export function Flow() {
           newBill={newBill}
           oldEvidence={oldEvidence}
           newEvidence={newEvidence}
+          files={files}
           result={result}
           onTrySample={handleTrySample}
           onAddBills={handleAddBills}

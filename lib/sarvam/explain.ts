@@ -248,8 +248,9 @@ function grounded(text: string, changePaise: number, money: Quantity[], counts: 
 const completion = z.object({ choices: z.array(z.object({ message: z.object({ content: z.string() }) })) });
 const wording = z.strictObject({ text: z.string().trim().min(1).max(2500) });
 
-export async function explain(comparison: Extract<CompareResult, { ok: true }>, estimate: SavingsResult | null,
-  input: ExplainRequest, request: Request) {
+// Facts, localized template and reply checks shared by every feature that words a comparison.
+export function explanationBasis(comparison: Extract<CompareResult, { ok: true }>, estimate: SavingsResult | null,
+  input: ExplainRequest) {
   const { oldBill, newBill, language, utility = "electricity" } = input;
   const gas = utility === "gas";
   const causes = causesFor(language, gas);
@@ -265,18 +266,38 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
     ...(comparison.separate.arrearsPaise && { arrears: rupees(comparison.separate.arrearsPaise) }),
     ...(comparison.separate.creditsPaise && { credits: rupees(comparison.separate.creditsPaise) }) };
   const draft = template(input, comparison.changePaise, parts[0], savings?.estimatedSavings);
+  const money = [facts.change, facts.arrears, facts.credits, savings?.estimatedSavings, ...parts.map(part => part.amount)];
+  const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays,
+    savings?.unitsSaved, savings?.watts, savings?.quantity, savings?.fewerHoursPerDay, savings?.days];
+  const accepts = (text: string) => inLanguage(text, language)
+    && !otherUtility[utility].test(text)
+    && grounded(text, comparison.changePaise, money, counts, savings !== null);
+  const rules = " Use only numbers from the facts, written as digits. Never use percentages or claim the tariff or rate was raised." +
+    (gas ? " The quantity used is in SCM. Never mention electricity, kWh or watts." : "") +
+    " Write ₹ only before money, never before units, days, hours or watts. Never name a specific appliance." +
+    (savings ? " Describe the savings as an estimate." : " Do not mention savings.");
+  const settle = (candidate: string | null) => {
+    const result = wording.safeParse({ text: candidate });
+    return result.success && accepts(result.data.text)
+      ? { source: "model" as const, text: result.data.text }
+      : { source: "template" as const, text: draft };
+  };
+  return { facts, draft, rules, settle, languageName: languageNames[language],
+    charges: "current " + (gas ? "piped gas" : "electricity") + " charges" };
+}
+export type ExplanationBasis = ReturnType<typeof explanationBasis>;
+
+export async function explain(comparison: Extract<CompareResult, { ok: true }>, estimate: SavingsResult | null,
+  input: ExplainRequest, request: Request) {
+  const { facts, draft, rules, settle, languageName, charges } = explanationBasis(comparison, estimate, input);
   const reply = await sarvam("/v2/chat/completions", { paid: request, body: JSON.stringify({
     model: "sarvam-105b-conversations", response_format: { type: "json_schema", json_schema: {
       name: "bill_explanation", strict: true, schema: { type: "object", properties: { text: { type: "string" } },
         required: ["text"], additionalProperties: false },
     } }, messages: [
-      { role: "system", content: "Explain the change in current " + (gas ? "piped gas" : "electricity") + " charges and its largest cause in " + languageNames[language] +
+      { role: "system", content: "Explain the change in " + charges + " and its largest cause in " + languageName +
         ". Write every word in that language. Follow the meaning of the draft and make it warm and natural." +
-        " Use at most three short, simple sentences a household can follow. State the change amount and its direction." +
-        " Use only numbers from the facts, written as digits. Never use percentages or claim the tariff or rate was raised." +
-        (gas ? " The quantity used is in SCM. Never mention electricity, kWh or watts." : "") +
-        " Write ₹ only before money, never before units, days, hours or watts. Never name a specific appliance." +
-        (savings ? " Describe the savings as an estimate." : " Do not mention savings.") },
+        " Use at most three short, simple sentences a household can follow. State the change amount and its direction." + rules },
       { role: "user", content: JSON.stringify({ ...facts, draft }) },
     ],
   }) });
@@ -286,14 +307,7 @@ export async function explain(comparison: Extract<CompareResult, { ok: true }>, 
     let parsed: unknown;
     try { parsed = JSON.parse(content); } catch { /* Invalid model output uses the localized template. */ }
     const result = wording.safeParse(parsed);
-    const money = [facts.change, facts.arrears, facts.credits, savings?.estimatedSavings, ...parts.map(part => part.amount)];
-    const counts = [oldBill.units, newBill.units, oldBill.billingDays, newBill.billingDays,
-      savings?.unitsSaved, savings?.watts, savings?.quantity, savings?.fewerHoursPerDay, savings?.days];
-    if (result.success && inLanguage(result.data.text, language)
-      && !otherUtility[utility].test(result.data.text)
-      && grounded(result.data.text, comparison.changePaise, money, counts, savings !== null)) {
-      return { source: "model" as const, text: result.data.text };
-    }
+    if (result.success) return settle(result.data.text);
   }
   return { source: "template" as const, text: draft };
 }

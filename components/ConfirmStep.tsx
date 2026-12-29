@@ -15,6 +15,7 @@ import {
 import { formatPaise, formatSignedPaise, formatUnits } from "@/lib/client/format";
 import { Alert, Button, SampleBadge } from "./ui";
 import { BillEditor } from "./BillEditor";
+import { ParseHelp } from "./ParseHelp";
 
 const FAILURE_KEYS: Record<CompareFailure, MessageKey> = {
   missing_values: "failMissing",
@@ -73,6 +74,8 @@ export function ConfirmStep({
   newBill,
   oldEvidence,
   newEvidence,
+  oldFile,
+  newFile,
   onCompare,
 }: {
   t: TFunction;
@@ -81,7 +84,9 @@ export function ConfirmStep({
   newBill: BillFields | null;
   oldEvidence: Partial<Record<keyof BillFields, Evidence>>;
   newEvidence: Partial<Record<keyof BillFields, Evidence>>;
-  onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>) => void;
+  oldFile?: File;
+  newFile?: File;
+  onCompare: (oldBill: BillFields, newBill: BillFields, result: Extract<CompareResult, { ok: true }>, swapped: boolean) => void;
 }) {
   const [oldDraft, setOldDraft] = useState<BillDraft>(() => (oldBill ? draftFromBill(oldBill) : emptyDraft()));
   const [newDraft, setNewDraft] = useState<BillDraft>(() => (newBill ? draftFromBill(newBill) : emptyDraft()));
@@ -133,7 +138,7 @@ export function ConfirmStep({
       setFailure(result.reason);
       return;
     }
-    onCompare(olderBill, newerBill, result);
+    onCompare(olderBill, newerBill, result, olderBill !== nextOld.bill);
   }
 
   return (
@@ -148,7 +153,12 @@ export function ConfirmStep({
         </p>
       </header>
 
-      {isSample ? <Alert tone="info">{t("sampleConfirmBanner")}</Alert> : null}
+      {isSample ? <Alert tone="info">{t("sampleConfirmBanner")}</Alert> : (
+        <div className="space-y-2">
+          <ParseHelp t={t} title={t("parseOldTitle")} file={oldFile} />
+          <ParseHelp t={t} title={t("parseNewTitle")} file={newFile} />
+        </div>
+      )}
 
       {showErrors && hasErrors ? (
         <Alert tone="error">

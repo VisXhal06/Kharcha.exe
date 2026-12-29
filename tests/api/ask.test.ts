@@ -299,3 +299,25 @@ it("rejects an empty or failed transcript and a malformed Prism answer", async (
   expect(await prismRejected.json()).toMatchObject({ code: "provider_error" });
   expect(fetcher).toHaveBeenCalledTimes(2);
 });
+
+it("falls back to Dictate when Saaras is unavailable", async () => {
+  const text = "Your bill rose by ₹613.50. Higher daily use was the biggest cause.";
+  fetcher.mockResolvedValueOnce(new Response("unavailable", { status: 503, headers: { "Retry-After": "0" } }))
+    .mockResolvedValueOnce(new Response("unavailable", { status: 503, headers: { "Retry-After": "0" } }))
+    .mockResolvedValueOnce(new Response("unavailable", { status: 503, headers: { "Retry-After": "0" } }))
+    .mockResolvedValueOnce(Response.json({
+      transcript: "why did my bill go up",
+      text: "Why did my bill go up?",
+    }))
+    .mockResolvedValueOnce(prismReply("why_change"))
+    .mockResolvedValueOnce(modelReply(text));
+  const response = await ask({
+    context: context(), audio: new Blob([wav(2)]), audioName: "question.wav", durationMs: "2000",
+  });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toMatchObject({ transcript: "Why did my bill go up?", intent: "why_change" });
+  expect(fetcher.mock.calls[3][0]).toBe("https://api.sarvam.ai/v2/dictate");
+  const dictateForm = fetcher.mock.calls[3][1].body as FormData;
+  expect(dictateForm.get("model")).toBe("dictate-v1-2026-11-05");
+  expect(dictateForm.get("mode")).toBe("transcribe");
+});
