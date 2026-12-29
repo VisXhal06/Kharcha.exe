@@ -8,7 +8,7 @@ Repo: https://github.com/VisXhal06/Kharcha.exe
 
 Kharcha.exe compares two bills from the same connection and explains what changed, by voice and text, in 11 Indian languages: Bengali, English, Gujarati, Hindi, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Built for the Sarvam Year-End Hackathon, Save More Money track.
 
-> **Status, 29 Dec 2026: in development.** The full flow runs locally on synthetic sample bills, including 11 languages, piped-gas upload, voice questions and the shorter sample path. Upload asks which bill to add, then takes one file at a time. Direct live checks of the Sarvam products in the table below succeeded on synthetic data; local paid app routes returned HTTP 429 after the Redis visitor cap. The live site is updated separately from GitHub. All non-English translations need review by a speaker before release. Reading real bills has not been tested.
+> **Status, 29 Dec 2026: submission build.** The full flow runs in 11 languages on synthetic sample bills, including piped-gas upload, Document AI Parse, voice questions and extra Sarvam tools. Live local checks passed for Explain, Speech, Ask (Saaras + Prism), Translate, family note, Extract, Parse, Dubbing and Dictate on synthetic data; gas explanations used the fixed template. Managed Agents stays hidden until `SARVAM_COWORK_AGENT_ID` is set. All non-English translations need review by a speaker before release. Reading real bills has not been scored.
 
 ## How it works
 1. Choose your language (11 options).
@@ -73,6 +73,11 @@ Each question opens one session, and the app asks Sarvam to delete it afterwards
 The app is designed not to store bills on its own server. Bills are sent to Sarvam for reading. This repo must contain synthetic bills only.
 
 ## Documents
+- [Documentation map](docs/README.md)
+- [Features](docs/FEATURES.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [API](docs/API.md)
+- [Operations](docs/OPERATIONS.md)
 - [Build plan](docs/PLAN.md)
 - [Shared contract](docs/CONTRACT.md)
 - [Research and sources](docs/RESEARCH.md)
