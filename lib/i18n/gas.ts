@@ -17,7 +17,7 @@ export const gas: Partial<Record<Language, Partial<Record<MessageKey, string>>>>
     ratesLine: "Average cost per SCM: {oldRate} to {newRate}",
     explainSubtitle: "Get a short spoken explanation of the result.",
     uploadTitle: "Add two gas bills from the same connection",
-    uploadSubtitle: "Add the older gas bill first, then the newer bill. You can check and edit every number next.",
+    uploadSubtitle: "Choose the older gas bill or the newer bill, then upload one file. Do the same for the other bill. You can check and edit every number next.",
   },
   "gu-IN": {
     tagline: "તમારું ગેસનું બિલ કેમ બદલાયું?",
@@ -32,7 +32,7 @@ export const gas: Partial<Record<Language, Partial<Record<MessageKey, string>>>>
     ratesLine: "SCM દીઠ સરેરાશ ખર્ચ: {oldRate} થી {newRate}",
     explainSubtitle: "પરિણામની ટૂંકી સમજૂતી સાંભળો.",
     uploadTitle: "એક જ કનેક્શનનાં બે ગેસ બિલ ઉમેરો",
-    uploadSubtitle: "પહેલાં જૂનું ગેસ બિલ, પછી નવું બિલ ઉમેરો. આગળ તમે દરેક નંબર ચકાસી અને બદલી શકશો.",
+    uploadSubtitle: "જૂનું કે નવું ગેસ બિલ પસંદ કરો, પછી એક ફાઇલ અપલોડ કરો. બીજા બિલ માટે આ જ કરો. આગળ તમે દરેક નંબર ચકાસી અને બદલી શકશો.",
   },
   "hi-IN": {
     tagline: "आपका गैस का बिल क्यों बदल गया?",
@@ -47,6 +47,6 @@ export const gas: Partial<Record<Language, Partial<Record<MessageKey, string>>>>
     ratesLine: "प्रति SCM औसत लागत: {oldRate} से {newRate}",
     explainSubtitle: "नतीजे की छोटी समझाइश सुनें।",
     uploadTitle: "एक ही कनेक्शन के दो गैस बिल जोड़ें",
-    uploadSubtitle: "पहले पुराना गैस बिल, फिर नया बिल जोड़ें। आगे आप हर नंबर जाँच और बदल सकते हैं।",
+    uploadSubtitle: "पुराना या नया गैस बिल चुनें, फिर एक फ़ाइल अपलोड करें। दूसरे बिल के लिए यही दोहराएँ। आगे आप हर नंबर जाँच और बदल सकते हैं।",
   },
 };

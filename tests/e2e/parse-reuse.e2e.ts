@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { chooseEnglish, mockUploadReady, NEW_BILL, OLD_BILL, TINY_PNG } from "./helpers";
+import { chooseEnglish, mockUploadReady, NEW_BILL, OLD_BILL, TINY_PNG, uploadTwoBills } from "./helpers";
 
 // Synthetic sample files and mocked responses only. No request reaches Sarvam.
 const pdf = (name: string) => ({ name, mimeType: "application/pdf", buffer: Buffer.from(`%PDF-1.4 synthetic ${name}`) });
@@ -42,10 +42,11 @@ async function openUpload(page: Page) {
 }
 
 async function uploadBoth(page: Page) {
-  const inputs = page.locator('input[type="file"]');
-  await inputs.nth(0).setInputFiles({ name: "old.png", mimeType: "image/png", buffer: TINY_PNG });
-  await inputs.nth(1).setInputFiles(pdf("new.pdf"));
-  await expect(page.getByText("Bill read. Check the numbers next.")).toHaveCount(2, { timeout: 20_000 });
+  await uploadTwoBills(
+    page,
+    { name: "old.png", mimeType: "image/png", buffer: TINY_PNG },
+    pdf("new.pdf"),
+  );
 }
 
 const readButtons = (page: Page) => page.getByRole("button", { name: "Read this bill as text" });

@@ -19,11 +19,9 @@ export function HomeStep({
 }) {
   return (
     <div className="space-y-4 sm:space-y-5">
-      <header className="pt-0.5">
-        <h1 className="display-title hero-title max-w-[16ch]">{t("homeTitle")}</h1>
-        <p className="mt-2.5 max-w-[46ch] text-sm font-semibold leading-relaxed text-[color:var(--ink)] sm:text-base">
-          {t("homeLead")}
-        </p>
+      <header className="page-head">
+        <h1 className="display-title hero-title">{t("homeTitle")}</h1>
+        <p className="page-lead page-lead-strong">{t("homeLead")}</p>
       </header>
 
       <section className="card overflow-hidden" aria-labelledby="sample-heading">

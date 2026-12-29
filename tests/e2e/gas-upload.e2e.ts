@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { makeT } from "../../lib/i18n";
-import { ALL_LANGUAGES, chooseLanguage, NEW_BILL, OLD_BILL, TINY_PNG } from "./helpers";
+import { ALL_LANGUAGES, chooseLanguage, NEW_BILL, OLD_BILL, TINY_PNG, uploadTwoBills } from "./helpers";
 
 // Made-up gas numbers, not a real tariff.
 const OLD_GAS = { ...OLD_BILL, units: 30, energyPaise: 150000, fuelPaise: 0, dutyPaise: 7500, fixedPaise: 5000, totalPaise: 162500 };
@@ -50,15 +50,12 @@ test("gas upload flow sends utility=gas, shows SCM labels, no electricity/kWh le
   await expect(page.getByText(/Bills stay in your browser session/)).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/kWh|electricity/i);
 
-  const fileInputs = page.locator('input[type="file"]');
-  await expect(fileInputs).toHaveCount(2);
-  await fileInputs.nth(0).setInputFiles({ name: "old.png", mimeType: "image/png", buffer: TINY_PNG });
-  await fileInputs.nth(1).setInputFiles({
-    name: "new.pdf",
-    mimeType: "application/pdf",
-    buffer: Buffer.from("%PDF-1.4 synthetic sample"),
-  });
-  await expect(page.getByText("Bill read. Check the numbers next.")).toHaveCount(2, { timeout: 20_000 });
+  await expect(page.locator('input[type="file"]:visible')).toHaveCount(1);
+  await uploadTwoBills(
+    page,
+    { name: "old.png", mimeType: "image/png", buffer: TINY_PNG },
+    { name: "new.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic sample") },
+  );
   expect(uploadBodies).toHaveLength(2);
   expect(uploadBodies.every((body) => /name="utility"[\s\S]*?\ngas\b/m.test(body))).toBe(true);
 
@@ -76,6 +73,7 @@ test("gas upload flow sends utility=gas, shows SCM labels, no electricity/kWh le
 });
 
 test("gas upload works in all 11 languages (UI labels and SCM, no kWh leakage)", async ({ page }) => {
+  test.setTimeout(180_000);
   for (const { code } of ALL_LANGUAGES) {
     const uploadBodies: string[] = [];
     await page.route("**/api/bills", async (route) => {
@@ -119,14 +117,13 @@ test("gas upload works in all 11 languages (UI labels and SCM, no kWh leakage)",
     await expect(page.getByRole("heading", { name: t("uploadTitle") })).toBeVisible();
     await expect(page.locator("main")).not.toContainText(/\bkwh\b|electricity/i);
 
-    const fileInputs = page.locator('input[type="file"]');
-    await fileInputs.nth(0).setInputFiles({ name: "old.png", mimeType: "image/png", buffer: TINY_PNG });
-    await fileInputs.nth(1).setInputFiles({
-      name: "new.pdf",
-      mimeType: "application/pdf",
-      buffer: Buffer.from("%PDF-1.4 synthetic sample"),
-    });
-    await expect(page.getByText(t("billReady"))).toHaveCount(2, { timeout: 20_000 });
+    await uploadTwoBills(
+      page,
+      { name: "old.png", mimeType: "image/png", buffer: TINY_PNG },
+      { name: "new.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4 synthetic sample") },
+      t("billReady"),
+      { old: t("oldBillLabel"), new: t("newBillLabel") },
+    );
     expect(uploadBodies.every((body) => /name="utility"[\s\S]*?\ngas\b/m.test(body))).toBe(true);
 
     await page.getByRole("button", { name: t("continueToConfirm") }).click();

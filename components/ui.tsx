@@ -31,8 +31,20 @@ export function Button({
   );
 }
 
-export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cn("card p-4 sm:p-5", className)}>{children}</section>;
+export function Card({
+  children,
+  className,
+  hidden = false,
+}: {
+  children: ReactNode;
+  className?: string;
+  hidden?: boolean;
+}) {
+  return (
+    <section className={cn("card p-4 sm:p-5", className)} hidden={hidden}>
+      {children}
+    </section>
+  );
 }
 
 export function SampleBadge({ label }: { label: string }) {

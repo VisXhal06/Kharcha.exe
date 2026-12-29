@@ -12,5 +12,5 @@ export const gasEn = {
   ratesLine: "Average cost per SCM: {oldRate} to {newRate}",
   explainSubtitle: "Get a short spoken explanation of the result.",
   uploadTitle: "Add two gas bills from the same connection",
-  uploadSubtitle: "Add the older gas bill first, then the newer bill. You can check and edit every number next.",
+  uploadSubtitle: "Choose the older gas bill or the newer bill, then upload one file. Do the same for the other bill. You can check and edit every number next.",
 } as const;
